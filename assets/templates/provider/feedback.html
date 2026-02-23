@@ -1,0 +1,171 @@
+{% extends "provider_base.html" %}
+{% block content %}
+
+<div class="container py-4" style="max-width:900px; margin:auto;">
+
+    <div class="ds-card-accent-top mb-4">
+        <div class="ds-card-body">
+
+            <h3 class="fw-bold mb-3" style="color:#14532d;">
+                Give Feedback
+            </h3>
+
+            <form method="POST" id="feedbackForm">
+                {% csrf_token %}
+
+                <!-- ⭐ Rating -->
+                <label class="form-label fw-semibold" style="color:#166534;">
+                    Your Rating
+                </label>
+
+                <div class="star-rating mb-3">
+                    <span class="star" data-value="5">★</span>
+                    <span class="star" data-value="4">★</span>
+                    <span class="star" data-value="3">★</span>
+                    <span class="star" data-value="2">★</span>
+                    <span class="star" data-value="1">★</span>
+                </div>
+
+                <!-- Hidden rating (initially empty) -->
+                <input type="hidden" name="rating" id="ratingInput" value="0">
+
+                <!-- Feedback -->
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" style="color:#166534;">
+                        Your Feedback
+                    </label>
+                    <textarea
+                        name="message"
+                        class="form-control shadow-sm"
+                        rows="3"
+                        placeholder="Write your feedback..."
+                        required
+                        style="border-radius:10px; border:1px solid #dcfce7;">
+                    </textarea>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit"
+                        class="btn fw-semibold px-4 py-2 btn-submit">
+                    Submit Feedback
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- 🌿 GREEN THEME CSS -->
+<style>
+:root {
+    --accent: #22c55e;
+    --accent-dark: #16a34a;
+    --muted: #6b7280;
+    --text: #052e16;
+    --card-radius: 16px;
+    --card-shadow: 0 8px 26px rgba(15,23,42,0.06);
+    --card-shadow-hover: 0 16px 40px rgba(15,23,42,0.10);
+}
+
+/* Card */
+.ds-card-accent-top{
+    position: relative;
+    background: #ffffff;
+    border-radius: var(--card-radius);
+    border: 1px solid #dcfce7;
+    box-shadow: var(--card-shadow);
+    transition: 0.28s ease;
+}
+.ds-card-accent-top::before{
+    content: "";
+    position: absolute;
+    top: 14px;
+    left: 24px;
+    right: 24px;
+    height: 6px;
+    background: linear-gradient(90deg,var(--accent),var(--accent-dark));
+    border-radius: 999px;
+}
+.ds-card-accent-top:hover{
+    transform: translateY(-4px);
+    box-shadow: var(--card-shadow-hover);
+}
+.ds-card-body{
+    padding: 40px 28px 28px 28px;
+}
+
+/* Star rating */
+.star-rating {
+    display: flex;
+    flex-direction: row-reverse;
+    font-size: 2.2rem;
+    cursor: pointer;
+    gap: 6px;
+}
+.star-rating .star {
+    color: #bbf7d0;                /* empty star fill */
+    font-size: 2.7rem;
+    transition: 0.2s ease;
+    text-shadow:
+        -1px -1px 0 #16a34a,
+         1px -1px 0 #16a34a,
+        -1px  1px 0 #16a34a,
+         1px  1px 0 #16a34a;        /* green border illusion */
+}
+
+.star-rating .star.selected {
+    color: #22c55e;
+    text-shadow:
+        -1px -1px 0 #16a34a,
+         1px -1px 0 #16a34a,
+        -1px  1px 0 #16a34a,
+         1px  1px 0 #16a34a,
+         0  2px 8px rgba(34,197,94,0.45);
+}
+
+
+/* Textarea focus */
+textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(34,197,94,0.15);
+}
+
+/* Submit button */
+.btn-submit{
+    background: linear-gradient(90deg,var(--accent),var(--accent-dark));
+    color: #ffffff;
+    border-radius: 30px;
+    border: none;
+}
+.btn-submit:hover{
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(34,197,94,0.35);
+}
+</style>
+
+<!-- ⭐ STAR RATING JS -->
+<script>
+const stars = document.querySelectorAll('.star-rating .star');
+const ratingInput = document.getElementById('ratingInput');
+
+stars.forEach(star => {
+    star.addEventListener('mouseover', () => highlightStars(star.dataset.value));
+    star.addEventListener('mouseout', () => highlightStars(ratingInput.value));
+    star.addEventListener('click', () => {
+        ratingInput.value = star.dataset.value;
+        highlightStars(ratingInput.value);
+    });
+});
+
+function highlightStars(value) {
+    stars.forEach(star => {
+        star.classList.toggle(
+            'selected',
+            value > 0 && star.dataset.value <= value
+        );
+    });
+}
+</script>
+
+{% endblock %}

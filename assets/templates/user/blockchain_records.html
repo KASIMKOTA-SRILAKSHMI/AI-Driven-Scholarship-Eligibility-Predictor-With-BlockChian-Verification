@@ -1,0 +1,170 @@
+{% extends "base-user.html" %}
+{% block title %}Blockchain Records{% endblock %}
+
+{% block content %}
+
+<style>
+:root{
+  --green:#22c55e;
+  --green-dark:#16a34a;
+  --border:#dcfce7;
+  --muted:#6b7280;
+  --text:#111827;
+}
+
+/* CARD */
+.record-card{
+  background:#ffffff;
+  border-radius:16px;
+  border:1px solid var(--border);
+  box-shadow:0 10px 28px rgba(0,0,0,.06);
+  padding:28px;
+}
+
+/* HASH BOX */
+.hash-box{
+  font-family: monospace;
+  font-size:12px;
+  background:#f9fafb;
+  padding:6px 10px;
+  border-radius:8px;
+  word-break: break-all;
+}
+
+/* STATUS BADGES */
+.status-ok{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:#fff;
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+.status-pending{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  color:#6b7280;
+  font-size:13px;
+  white-space:nowrap;
+}
+
+/* TABLE */
+.table th{
+  font-size:13px;
+  color:#166534;
+  background-color: #f0fdf4;
+  border-bottom:1px solid #e5e7eb;
+}
+
+.table td{
+  font-size:14px;
+  vertical-align:middle;
+}
+</style>
+
+<div class="container-fluid">
+
+  <div class="record-card">
+
+    <!-- HEADER -->
+    <h4 class="fw-bold mb-2">
+      <i class="fa fa-link text-success me-2"></i>
+      Blockchain Records
+    </h4>
+
+    <p class="text-muted mb-4">
+      Immutable blockchain ledger of all uploaded student documents.
+    </p>
+
+    <!-- TABLE -->
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Document</th>
+          <th class="text-center">Status</th>
+          <th>Transaction Hash</th>
+          <th>Blockchain Details</th>
+          <th>Uploaded</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for doc in documents %}
+        <tr>
+
+          <!-- DOCUMENT -->
+          <td>
+            <strong>{{ doc.get_document_type_display }}</strong><br>
+            <small class="text-muted">
+              {{ doc.chain_name|default:"—" }}
+            </small>
+          </td>
+
+          <!-- STATUS -->
+          <td class="text-center">
+            {% if doc.is_anchored %}
+              <span class="status-ok">
+                <i class="fa fa-link"></i>
+                Anchored
+              </span>
+            {% else %}
+              <span class="status-pending">
+                <i class="fa fa-clock"></i>
+                Not yet on blockchain
+              </span>
+            {% endif %}
+          </td>
+
+          <!-- TX HASH -->
+          <td>
+            {% if doc.tx_hash %}
+              <div class="hash-box">
+                {{ doc.tx_hash }}
+              </div>
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+
+          <!-- BLOCKCHAIN META -->
+          <td>
+            <div class="hash-box mb-1">
+              Block: {{ doc.block_number|default:"—" }}
+            </div>
+            <div class="hash-box mb-1">
+              Gas Used: {{ doc.gas_used|default:"—" }}
+            </div>
+            <div class="hash-box">
+              Gas Limit: {{ doc.gas_limit|default:"—" }}
+            </div>
+          </td>
+
+          <!-- DATE -->
+          <td class="text-muted">
+            {{ doc.uploaded_at|date:"d M Y" }}<br>
+            {{ doc.uploaded_at|date:"H:i" }}
+          </td>
+
+        </tr>
+
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center text-muted py-4">
+            No blockchain records available.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+  </div>
+
+</div>
+
+{% endblock %}

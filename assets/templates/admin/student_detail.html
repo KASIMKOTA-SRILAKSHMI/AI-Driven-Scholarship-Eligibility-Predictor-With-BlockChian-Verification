@@ -1,0 +1,255 @@
+{% extends "admin_base.html" %}
+{% load static %}
+{% block content %}
+
+<style>
+/* ===============================
+   ADMIN THEME
+================================ */
+.admin-wrapper {
+  background:#f8fafc;
+  border-radius:14px;
+  padding:24px;
+}
+
+/* ===============================
+   HEADER BAR
+================================ */
+.admin-header {
+  background:linear-gradient(135deg,#020617,#0f172a);
+  color:#fff;
+  border-radius:12px;
+  padding:20px 24px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.admin-header h4 {
+  margin:0;
+  font-weight:700;
+  font-size:1.25rem;
+}
+
+.admin-header span {
+  font-size:12px;
+  opacity:.85;
+}
+
+/* ===============================
+   PROFILE SUMMARY
+================================ */
+.admin-summary {
+  background:#fff;
+  border-radius:12px;
+  padding:20px;
+  margin-top:-18px;
+  box-shadow:0 12px 30px rgba(0,0,0,.08);
+  display:grid;
+  grid-template-columns:80px auto;
+  gap:18px;
+  align-items:center;
+}
+
+.admin-avatar {
+  width:72px;
+  height:72px;
+  border-radius:12px;
+  object-fit:cover;
+  border:2px solid #e5e7eb;
+}
+
+.admin-name {
+  font-weight:700;
+  font-size:1.1rem;
+  color:#020617;
+}
+
+.admin-meta {
+  font-size:13px;
+  color:#64748b;
+}
+
+/* ===============================
+   INFO SECTIONS
+================================ */
+.admin-section {
+  background:#fff;
+  border-radius:12px;
+  padding:22px;
+  margin-top:20px;
+  box-shadow:0 8px 20px rgba(0,0,0,.06);
+}
+
+.admin-section h6 {
+  font-weight:700;
+  margin-bottom:16px;
+  color:#020617;
+  border-bottom:1px solid #e5e7eb;
+  padding-bottom:10px;
+}
+
+/* ===============================
+   INFO GRID
+================================ */
+.admin-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:16px;
+}
+
+.admin-label {
+  font-size:12px;
+  color:#64748b;
+}
+
+.admin-value {
+  font-weight:600;
+  color:#020617;
+}
+
+/* ===============================
+   STATUS TAG
+================================ */
+.admin-status {
+  display:inline-block;
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.admin-approved {
+  background:#dcfce7;
+  color:#166534;
+}
+
+.admin-pending {
+  background:#fef9c3;
+  color:#854d0e;
+}
+
+.admin-other {
+  background:#e5e7eb;
+  color:#020617;
+}
+.admin-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  background: rgba(255,255,255,0.12);
+  color: #1beb37ff;
+  border: 1px solid rgba(255,255,255,0.25);
+  transition: .2s;
+}
+
+.admin-back-btn:hover {
+  background: rgba(255,255,255,0.22);
+  color: #3fe92fff;
+}
+
+</style>
+
+<div class="admin-wrapper">
+
+  <!-- HEADER -->
+ <div class="admin-header">
+  <div class="d-flex align-items-center gap-3">
+    
+    <a href="{% url 'admin_audit_logs' %}" class="admin-back-btn">
+      <i class="fa fa-arrow-left me-1"></i> Back
+    </a>
+
+    <div>
+      <h4>Student Record</h4>
+      <span>Administrative Profile View</span>
+    </div>
+
+  </div>
+
+  <span>
+    <i class="fa fa-lock me-1"></i> Confidential
+  </span>
+</div>
+
+
+  <!-- SUMMARY -->
+  <div class="admin-summary">
+    {% if student.profile_image %}
+      <img src="{{ student.profile_image.url }}" class="admin-avatar">
+    {% else %}
+      <img src="{% static 'img/default-user.png' %}" class="admin-avatar">
+    {% endif %}
+
+    <div>
+      <div class="admin-name">{{ student.full_name }}</div>
+      <div class="admin-meta">
+        {{ student.email }} • ID: {{ student.student_id }}
+      </div>
+    </div>
+  </div>
+
+  <!-- BASIC INFORMATION -->
+  <div class="admin-section">
+    <h6>Basic Information</h6>
+
+    <div class="admin-grid">
+      <div>
+        <div class="admin-label">Mobile</div>
+        <div class="admin-value">{{ student.mobile }}</div>
+      </div>
+
+      <div>
+        <div class="admin-label">Qualification</div>
+        <div class="admin-value">{{ student.qualification }}</div>
+      </div>
+
+      <div>
+        <div class="admin-label">College</div>
+        <div class="admin-value">{{ student.college_name }}</div>
+      </div>
+
+      <div>
+        <div class="admin-label">Annual Income</div>
+        <div class="admin-value">₹ {{ student.annual_income }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT DETAILS -->
+  <div class="admin-section">
+    <h6>Account Details</h6>
+
+    <div class="admin-grid">
+      <div>
+        <div class="admin-label">Account Status</div>
+        <span class="admin-status
+          {% if student.status == 'approved' %}
+            admin-approved
+          {% elif student.status == 'pending' %}
+            admin-pending
+          {% else %}
+            admin-other
+          {% endif %}
+        ">
+          {{ student.status|title }}
+        </span>
+      </div>
+
+      <div>
+        <div class="admin-label">Account Created</div>
+        <div class="admin-value">
+          {{ student.created_at|date:"d M Y, h:i A" }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

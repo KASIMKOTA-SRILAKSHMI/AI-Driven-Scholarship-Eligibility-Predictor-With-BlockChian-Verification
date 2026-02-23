@@ -1,0 +1,139 @@
+{% extends "provider_base.html" %}
+{% block title %}Scholarship Details{% endblock %}
+
+{% block content %}
+
+<div class="card p-4 shadow-sm" style="max-width:1100px;margin:auto;">
+
+  <!-- HEADER -->
+  <h4 class="fw-bold mb-1">
+    <i class="fa fa-eye text-success me-2"></i>
+    Scholarship Details
+  </h4>
+  <p class="text-muted mb-4">
+    Complete information about the published scholarship
+  </p>
+
+  <!-- ================= BASIC INFO ================= -->
+  <h6 class="fw-bold text-success mb-3">
+    <i class="fa fa-circle-info me-1"></i> Basic Information
+  </h6>
+
+  <ul class="list-group list-group-flush small mb-4">
+    <li class="list-group-item">
+      <strong>Title:</strong> {{ scholarship.title }}
+    </li>
+    <li class="list-group-item">
+      <strong>Scholarship Code:</strong> {{ scholarship.scholarship_code }}
+    </li>
+    <li class="list-group-item">
+      <strong>Description:</strong><br>
+      <span class="text-muted">{{ scholarship.description }}</span>
+    </li>
+  </ul>
+
+  <!-- ================= FINANCIAL ================= -->
+  <h6 class="fw-bold text-success mb-3">
+    <i class="fa fa-wallet me-1"></i> Financial Details
+  </h6>
+
+  <ul class="list-group list-group-flush small mb-4">
+    <li class="list-group-item">
+      <strong>Amount:</strong> ₹{{ scholarship.amount }}
+    </li>
+    <li class="list-group-item">
+      <strong>Amount Type:</strong> {{ scholarship.amount_type|title }}
+    </li>
+  </ul>
+
+  <!-- ================= ELIGIBILITY ================= -->
+  <h6 class="fw-bold text-success mb-3">
+    <i class="fa fa-user-check me-1"></i> Eligibility Criteria
+  </h6>
+
+  <ul class="list-group list-group-flush small mb-4">
+    <li class="list-group-item">
+      <strong>Minimum Percentage / CGPA:</strong> {{ scholarship.min_percentage }}%
+    </li>
+    <li class="list-group-item">
+      <strong>Maximum Family Income:</strong> ₹{{ scholarship.max_family_income }}
+    </li>
+    <li class="list-group-item">
+      <strong>Category Allowed:</strong> {{ scholarship.category_allowed }}
+    </li>
+    <li class="list-group-item">
+      <strong>Eligible Courses / Branches:</strong> {{ scholarship.course_allowed }}
+    </li>
+  </ul>
+
+  <!-- ================= RULES ================= -->
+  <h6 class="fw-bold text-success mb-3">
+    <i class="fa fa-clipboard-list me-1"></i> Application Rules
+  </h6>
+
+  <ul class="list-group list-group-flush small mb-4">
+    <li class="list-group-item">
+      <strong>Total Slots:</strong> {{ scholarship.total_slots }}
+    </li>
+    <li class="list-group-item">
+      <strong>Renewable:</strong>
+      {% if scholarship.renewable %}
+        Yes
+      {% else %}
+        No
+      {% endif %}
+    </li>
+    <li class="list-group-item">
+      <strong>Documents Required:</strong><br>
+      <span class="text-muted">{{ scholarship.documents_required }}</span>
+    </li>
+  </ul>
+
+  <!-- ================= DATES ================= -->
+  <h6 class="fw-bold text-success mb-3">
+    <i class="fa fa-calendar-days me-1"></i> Important Dates
+  </h6>
+
+  <ul class="list-group list-group-flush small mb-4">
+    <li class="list-group-item">
+      <strong>Application Start Date:</strong>
+      {{ scholarship.start_date|date:"d M Y" }}
+    </li>
+    <li class="list-group-item">
+      <strong>Application Deadline:</strong>
+      {{ scholarship.deadline|date:"d M Y" }}
+    </li>
+  </ul>
+
+  <!-- ================= STATUS ================= -->
+  <h6 class="fw-bold text-success mb-3">
+    <i class="fa fa-toggle-on me-1"></i> Status
+  </h6>
+
+  <ul class="list-group list-group-flush small mb-4">
+    <li class="list-group-item">
+      <strong>Current Status:</strong>
+      {% if scholarship.is_active %}
+        <span class="badge bg-success ms-2">Active</span>
+      {% else %}
+        <span class="badge bg-secondary ms-2">Closed</span>
+      {% endif %}
+    </li>
+  </ul>
+
+  <!-- ================= ACTION ================= -->
+  <div class="d-flex justify-content-end gap-2 mt-4">
+    <a href="{% url 'provider_scholarships' %}"
+       class="btn btn-secondary btn-sm">
+      <i class="fa fa-arrow-left me-1"></i> Back
+    </a>
+
+    <a href="{% url 'edit_scholarship' scholarship.id %}"
+       class="btn btn-success btn-sm">
+      <i class="fa fa-pen me-1"></i> Edit Scholarship
+    </a>
+  </div>
+
+</div>
+
+{% endblock %}

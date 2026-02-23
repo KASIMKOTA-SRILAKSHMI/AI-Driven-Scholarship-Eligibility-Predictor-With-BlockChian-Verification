@@ -1,0 +1,68 @@
+{% extends "provider_base.html" %}
+{% block title %}Student AI Rank{% endblock %}
+
+{% block content %}
+<style>
+.rank-card{
+  background:#ffffff;
+  border-radius:18px;
+  border:1px solid #dcfce7;
+  box-shadow:0 12px 30px rgba(0,0,0,.06);
+  padding:24px;
+  max-width:700px;
+}
+
+.rank-number{
+  font-size:42px;
+  font-weight:900;
+  color:#166534;
+}
+
+.score{
+  font-size:28px;
+  font-weight:800;
+  color:#22c55e;
+}
+</style>
+
+<a href="javascript:history.back()" class="view-btn mb-3 d-inline-block">
+  <i class="fa fa-arrow-left me-1"></i>
+  Back
+</a>
+
+<h4 class="fw-bold text-success mb-2">
+  <i class="fa fa-brain me-2"></i>
+  AI Rank Result
+</h4>
+
+<p class="text-muted mb-4">
+  Scholarship: <strong>{{ scholarship.title }}</strong>
+</p>
+
+<div class="rank-card">
+  <h5 class="fw-bold mb-1">
+    {{ application.student.full_name }}
+  </h5>
+  <p class="text-muted mb-3">
+    {{ application.student.email }}
+  </p>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <small class="text-muted">Rank Position</small>
+      <div class="rank-number">#{{ rank }}</div>
+    </div>
+
+    <div>
+      <small class="text-muted">AI Final Score</small>
+      <div class="score">{{ final_score }}</div>
+    </div>
+  </div>
+
+  <p class="text-muted mb-0">
+    <strong>AI Reason:</strong><br>
+    {{ reason }}
+  </p>
+</div>
+
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends "base-main.html" %}
+{% load static %}
+
+{% block title %}Verify OTP | AI Scholarship Predictor{% endblock %}
+
+{% block content %}
+
+<style>
+/* ===============================
+   PAGE HERO / BREADCRUMB
+================================ */
+.page-hero {
+  position: relative;
+  height: 320px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.page-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--background-color), transparent 30%);
+  z-index: 2;
+}
+
+.page-hero-container {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding-top: 80px;
+}
+
+.page-hero h1 {
+  color: #fff;
+  font-size: 42px;
+  font-weight: 700;
+}
+
+.breadcrumbs {
+  font-size: 15px;
+  color: #d1d5db;
+}
+
+.breadcrumbs a {
+  color: var(--accent-color);
+  font-weight: 500;
+}
+
+.breadcrumbs span {
+  margin: 0 6px;
+}
+
+/* ===============================
+   OTP CARD
+================================ */
+.otp-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 70vh;
+  padding: 40px 20px;
+}
+
+.otp-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 40px 35px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 14px 45px rgba(0,0,0,0.15);
+}
+
+.otp-card h2 {
+  color: #18d26e;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.otp-card p {
+  color: #6b7280;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.otp-input {
+  text-align: center;
+  font-size: 22px;
+  letter-spacing: 6px;
+  height: 55px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+}
+
+.otp-input:focus {
+  border-color: #18d26e;
+  box-shadow: 0 0 0 0.2rem rgba(24,210,110,0.25);
+}
+
+.btn-verify {
+  background-color: #18d26e;
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  padding: 12px;
+  border-radius: 12px;
+  margin-top: 20px;
+  transition: 0.3s;
+}
+
+.btn-verify:hover {
+  background-color: #15b85f;
+}
+
+.resend-link {
+  display: block;
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.resend-link a {
+  color: #18d26e;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.resend-link a:hover {
+  text-decoration: underline;
+}
+</style>
+
+<!-- Breadcrumb Hero -->
+<section class="page-hero dark-background">
+  <img src="{% static 'main/img/hero-carousel/hero-carousel-1.jpg' %}" alt="">
+
+  <div class="page-hero-container">
+    <h1>OTP Verification</h1>
+    <p>Secure verification to activate your student account</p>
+
+    <nav class="breadcrumbs">
+      <a href="{% url 'index' %}">Home</a>
+      <span>/</span>
+      <span>Verify OTP</span>
+    </nav>
+  </div>
+</section>
+
+<!-- OTP Card -->
+<div class="otp-container">
+  <div class="otp-card">
+
+    <h2>Verify OTP</h2>
+    <p>
+      We have sent a 4-digit OTP to your registered email or mobile number.
+    </p>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <input
+        type="text"
+        name="otp"
+        maxlength="4"
+        class="form-control otp-input"
+        placeholder="• • • •"
+        required
+      >
+
+      <button type="submit" class="btn btn-verify w-100">
+        Verify & Activate Account
+      </button>
+    </form>
+
+    <div class="resend-link">
+      Didn’t receive OTP?
+      <a href="{% url 'student_register' %}">Resend OTP</a>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

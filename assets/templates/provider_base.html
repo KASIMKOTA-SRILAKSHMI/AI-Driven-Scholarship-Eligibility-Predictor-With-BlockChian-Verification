@@ -1,0 +1,277 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Provider Panel{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap & Icons -->
+  <link href="{% static 'main/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'main/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+  <!-- Main CSS -->
+  <link href="{% static 'main/css/main.css' %}" rel="stylesheet">
+
+  <style>
+    :root {
+      --theme-green: #18d26e;
+      --theme-green-dark: #16a34a;
+      --theme-dark: #0f172a;
+      --theme-muted: #64748b;
+      --theme-bg: #f8fafc;
+    }
+
+    body {
+      background: var(--theme-bg);
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* ===== SIDEBAR ===== */
+  .sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 100vh;
+  background: #22c55e;
+  padding: 22px 18px;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+
+
+    .sidebar h4 {
+      font-weight: 600;
+      color: #ffffff;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .sidebar .nav-link {
+      color: #ffffff;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+      transition: all .2s ease;
+    }
+
+    .sidebar .nav-link i {
+      width: 20px;
+      text-align: center;
+      font-size: 15px;
+    }
+
+    .sidebar .nav-link:hover {
+      background: #ffffff;
+      color: var(--theme-green-dark);
+      font-weight: 600;
+    }
+
+    .sidebar .nav-link.active {
+      background: #ffffff;
+      color: var(--theme-green-dark);
+      font-weight: 600;
+    }
+
+    .sidebar .nav-link.active i {
+      color: var(--theme-green-dark);
+    }
+
+    .sidebar hr {
+      border-color: #f7f8f7ff;
+      margin: 6px 0;
+      border-radius: 8px;
+    }
+
+    /* ===== CONTENT AREA ===== */
+    {% comment %} html, body {
+      height: 100%;
+      overflow: hidden;
+    } {% endcomment %}
+
+  .content-area {
+  margin-left: 300px;      /* sidebar width */
+  padding: 26px 34px;
+  padding-top: 20px;      /* 🔑 pushes content below topbar */
+  height: 100vh;
+  overflow-y: auto;
+}
+
+
+
+    .topbar {
+      background: #ffffff;
+      padding: 16px 22px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(15,23,42,.06);
+      margin-bottom: 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .topbar strong {
+      color: var(--theme-dark);
+      font-size: 16px;
+    }
+
+    .badge-theme-green {
+      background: #22c55e;
+      color: #fff;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 6px 14px;
+    }
+
+    
+  </style>
+
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<div class="user-layout">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <h4 class="d-flex align-items-center justify-content-center gap-2">
+      <i class="fa fa-graduation-cap"></i>
+      Provider Panel
+    </h4>
+
+    <nav class="nav flex-column">
+
+      <a href="{% url 'provider_dashboard' %}"
+         class="nav-link {% if request.resolver_match.url_name == 'provider_dashboard' %}active{% endif %}">
+        <i class="fa fa-home"></i> Dashboard
+      </a>
+<a href="{% url 'provider_profile' %}"
+   class="nav-link {% if request.resolver_match.url_name in 'provider_profile edit_provider_profile' %}active{% endif %}">
+  <i class="fa fa-id-card"></i> My Profile
+</a>
+<a href="{% url 'create_scholarship' %}"
+   class="nav-link {% if request.resolver_match.url_name == 'create_scholarship' %}active{% endif %}">
+  <i class="fa fa-plus-circle"></i> Publish Scholarship
+</a>
+
+<a href="{% url 'provider_scholarships' %}"
+   class="nav-link {% if request.resolver_match.url_name == 'provider_scholarships' %}active{% endif %}">
+  <i class="fa fa-file-lines"></i> Scholarships Posted
+</a>
+
+     <a href="{% url 'provider_applications' %}"
+   class="nav-link {% if request.resolver_match.url_name == 'provider_applications' %}active{% endif %}">
+  <i class="fa fa-users"></i> Student Applications
+</a>
+<a href="{% url 'provider_approved_students' %}"
+   class="nav-link {% if request.resolver_match.url_name == 'provider_approved_students' %}active{% endif %}">
+  <i class="fa fa-user-check"></i>
+  Approved Students
+</a>
+
+<a href="{% url 'provider_awarded_students' %}"
+   class="nav-link {% if request.resolver_match.url_name == 'provider_awarded_students' %}active{% endif %}">
+  <i class="fa fa-trophy"></i>
+  Awarded Students
+</a>
+
+
+      {% comment %} <a href="#"
+         class="nav-link">
+        <i class="fa fa-brain"></i> AI Eligibility
+      </a> {% endcomment %}
+
+      {% comment %} <a href="#"
+         class="nav-link">
+        <i class="fa fa-link"></i> Blockchain Records
+      </a> {% endcomment %}
+
+  <a href="{% url 'provider_submit_feedback' %}"
+   class="nav-link {% if request.resolver_match.url_name == 'provider_submit_feedback' %}active{% endif %}">
+  <i class="fa fa-comment-dots"></i> Feedback
+</a>
+
+      <hr>
+
+      <a href="{% url 'provider_ai_settings' %}"
+   class="nav-link {% if request.resolver_match.url_name == 'provider_ai_settings' %}active{% endif %}">
+  <i class="fa fa-robot"></i>
+  AI Settings
+</a>
+
+
+      <a href="{% url 'scholarship_provider_logout' %}"
+         class="nav-link">
+        <i class="fa fa-right-from-bracket"></i> Logout
+      </a>
+
+    </nav>
+  </aside>
+  <!-- ================= END SIDEBAR ================= -->
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="content-area">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div>
+        <strong>Welcome, Provider</strong>
+        <div class="text-muted small">ScholarChain AI Platform</div>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <span class="badge-theme-green">
+          {{ provider.organization_name }}
+        </span>
+
+        {% if provider.provider_image %}
+          <img src="{{ provider.provider_image.url }}"
+               class="rounded-circle border"
+               width="44" height="44"
+               style="object-fit:cover;">
+        {% else %}
+          <img src="{% static 'img/default-user.png' %}"
+               class="rounded-circle border"
+               width="44" height="44">
+        {% endif %}
+      </div>
+    </div>
+
+    {% block content %}{% endblock %}
+
+  </main>
+  <!-- ================= END MAIN CONTENT ================= -->
+
+</div>
+
+<script src="{% static 'main/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+{% block extra_js %}{% endblock %}
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Django SweetAlert Messages -->
+{% if messages %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    {% for message in messages %}
+      Swal.fire({
+        icon: "{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}",
+        title: "{{ message.tags|title }}",
+        text: "{{ message|escapejs }}",
+        timer: 3000,
+        showConfirmButton: false
+      });
+    {% endfor %}
+  });
+</script>
+{% endif %}
+</body>
+</html>

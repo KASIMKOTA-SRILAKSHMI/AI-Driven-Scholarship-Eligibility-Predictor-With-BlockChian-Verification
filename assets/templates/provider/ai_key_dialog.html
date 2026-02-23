@@ -1,0 +1,29 @@
+<dialog id="aiKeyDialog" class="verify-dialog">
+
+  <h5 class="fw-bold mb-3">
+    
+   🔑 Update AI Key
+  </h5>
+
+  <form id="aiKeyForm">
+    <input type="password"
+           id="ai_key_input"
+           class="form-control mb-3"
+           placeholder="Enter Gemini API Key"
+           required>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button"
+              class="btn btn-secondary btn-sm"
+              onclick="closeKeyDialog()">
+        Cancel
+      </button>
+
+      <button type="submit"
+              class="btn btn-success btn-sm">
+        Save Key
+      </button>
+    </div>
+  </form>
+
+</dialog>

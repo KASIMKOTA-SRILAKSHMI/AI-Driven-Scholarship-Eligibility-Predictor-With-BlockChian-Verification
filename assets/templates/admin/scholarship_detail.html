@@ -1,0 +1,266 @@
+{% extends "admin_base.html" %}
+{% block title %}Scholarship Details{% endblock %}
+
+{% block content %}
+
+<style>
+/* ================= PAGE WRAPPER ================= */
+.admin-wrapper{
+  max-width:1100px;
+  margin:auto;
+  background:#f8fafc;
+  padding:24px;
+  border-radius:16px;
+}
+
+/* ================= HEADER ================= */
+.admin-header{
+  background:linear-gradient(135deg,#020617,#0f172a);
+  color:#fff;
+  padding:22px 26px;
+  border-radius:16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:24px;
+}
+
+.admin-header h4{
+  margin:0;
+  font-weight:800;
+}
+
+.admin-header span{
+  font-size:13px;
+  opacity:.85;
+}
+
+/* ================= BACK / ACTION BUTTON ================= */
+.admin-back-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 16px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+  text-decoration:none;
+  background:rgba(255,255,255,0.15);
+  color:#22c55e;
+  border:1px solid rgba(255,255,255,0.25);
+  transition:.2s ease;
+}
+
+.admin-back-btn:hover{
+  background:rgba(255,255,255,0.25);
+  color:#4ade80;
+}
+
+/* ================= SECTION CARD ================= */
+.admin-section{
+  background:#ffffff;
+  padding:22px;
+  border-radius:14px;
+  margin-bottom:22px;
+  box-shadow:0 10px 30px rgba(0,0,0,.07);
+}
+
+.admin-section h6{
+  font-weight:800;
+  color:#020617;
+  border-bottom:1px solid #e5e7eb;
+  padding-bottom:10px;
+  margin-bottom:18px;
+}
+
+/* ================= GRID ================= */
+.admin-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:18px;
+}
+
+.admin-label{
+  font-size:12px;
+  color:#64748b;
+}
+
+.admin-value{
+  font-weight:700;
+  color:#020617;
+}
+
+/* ================= STATUS ================= */
+.status-pill{
+  display:inline-block;
+  padding:6px 16px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:800;
+}
+
+.status-active{
+  background:#dcfce7;
+  color:#166534;
+}
+
+.status-closed{
+  background:#fee2e2;
+  color:#991b1b;
+}
+</style>
+
+<div class="admin-wrapper">
+
+  <!-- ================= HEADER ================= -->
+  <div class="admin-header">
+    <div class="d-flex align-items-center gap-3">
+
+      <!-- AUDIT BUTTON -->
+      <a href="{% url 'admin_audit_logs' %}?scholarship_id={{ scholarship.id }}"
+         class="admin-back-btn">
+        <i class="fa fa-clock-rotate-left"></i> Audit Logs
+      </a>
+
+      <!-- TITLE -->
+      <div>
+        <h4>Scholarship Record</h4>
+        <span>Administrative Detail View</span>
+      </div>
+
+    </div>
+
+    <span>
+      <i class="fa fa-lock me-1"></i> Confidential
+    </span>
+  </div>
+
+  <!-- ================= BASIC INFO ================= -->
+  <div class="admin-section">
+    <h6><i class="fa fa-circle-info me-1"></i> Basic Information</h6>
+
+    <div class="admin-grid">
+      <div>
+        <div class="admin-label">Title</div>
+        <div class="admin-value">{{ scholarship.title }}</div>
+      </div>
+
+      <div>
+        <div class="admin-label">Scholarship Code</div>
+        <div class="admin-value">{{ scholarship.scholarship_code }}</div>
+      </div>
+
+      <div>
+        <div class="admin-label">Description</div>
+        <div class="admin-value text-muted">
+          {{ scholarship.description }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FINANCIAL ================= -->
+  <div class="admin-section">
+    <h6><i class="fa fa-wallet me-1"></i> Financial Details</h6>
+
+    <div class="admin-grid">
+      <div>
+        <div class="admin-label">Amount</div>
+        <div class="admin-value">₹{{ scholarship.amount }}</div>
+      </div>
+
+      <div>
+        <div class="admin-label">Amount Type</div>
+        <div class="admin-value">{{ scholarship.amount_type|title }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ELIGIBILITY ================= -->
+  <div class="admin-section">
+    <h6><i class="fa fa-user-check me-1"></i> Eligibility Criteria</h6>
+
+    <div class="admin-grid">
+      <div>
+        <div class="admin-label">Minimum Percentage / CGPA</div>
+        <div class="admin-value">{{ scholarship.min_percentage }}%</div>
+      </div>
+
+      <div>
+        <div class="admin-label">Maximum Family Income</div>
+        <div class="admin-value">₹{{ scholarship.max_family_income }}</div>
+      </div>
+
+      <div>
+        <div class="admin-label">Category Allowed</div>
+        <div class="admin-value">{{ scholarship.category_allowed }}</div>
+      </div>
+
+      <div>
+        <div class="admin-label">Eligible Courses / Branches</div>
+        <div class="admin-value">{{ scholarship.course_allowed }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RULES ================= -->
+  <div class="admin-section">
+    <h6><i class="fa fa-clipboard-list me-1"></i> Application Rules</h6>
+
+    <div class="admin-grid">
+      <div>
+        <div class="admin-label">Total Slots</div>
+        <div class="admin-value">{{ scholarship.total_slots }}</div>
+      </div>
+
+      <div>
+        <div class="admin-label">Renewable</div>
+        <div class="admin-value">
+          {{ scholarship.renewable|yesno:"Yes,No" }}
+        </div>
+      </div>
+
+      <div>
+        <div class="admin-label">Documents Required</div>
+        <div class="admin-value text-muted">
+          {{ scholarship.documents_required }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DATES ================= -->
+  <div class="admin-section">
+    <h6><i class="fa fa-calendar-days me-1"></i> Important Dates</h6>
+
+    <div class="admin-grid">
+      <div>
+        <div class="admin-label">Application Start Date</div>
+        <div class="admin-value">
+          {{ scholarship.start_date|date:"d M Y" }}
+        </div>
+      </div>
+
+      <div>
+        <div class="admin-label">Application Deadline</div>
+        <div class="admin-value">
+          {{ scholarship.deadline|date:"d M Y" }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= STATUS ================= -->
+  <div class="admin-section">
+    <h6><i class="fa fa-toggle-on me-1"></i> Status</h6>
+
+    {% if scholarship.is_active %}
+      <span class="status-pill status-active">Active</span>
+    {% else %}
+      <span class="status-pill status-closed">Closed</span>
+    {% endif %}
+  </div>
+
+</div>
+
+{% endblock %}

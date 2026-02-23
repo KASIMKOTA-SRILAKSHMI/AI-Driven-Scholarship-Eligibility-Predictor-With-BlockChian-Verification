@@ -1,0 +1,240 @@
+{% extends "provider_base.html" %}
+{% block title %}Awarded Students{% endblock %}
+
+{% block content %}
+<style>
+:root{
+  --green:#22c55e;
+  --green-dark:#16a34a;
+  --green-soft:#f0fdf4;
+  --border:#dcfce7;
+  --text:#0f172a;
+  --muted:#6b7280;
+  --gold:#facc15;
+}
+
+/* PAGE HEADER */
+.page-header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:22px;
+  font-weight:800;
+  color:#166534;
+  margin-bottom:18px;
+}
+
+/* CARD */
+.awarded-card{
+  background:#ffffff;
+  border-radius:18px;
+  border:1px solid var(--border);
+  box-shadow:0 12px 30px rgba(0,0,0,.06);
+  padding:8px;
+}
+
+/* TABLE */
+.table{
+  border-collapse:separate;
+  border-spacing:0 10px;
+}
+
+/* HEADER */
+.table thead th{
+  font-size:13px;
+  font-weight:800;
+  color:#166534;
+  background:#f0fdf4;
+  border:none;
+  padding:12px 14px;
+  white-space:nowrap;
+}
+
+/* ROW */
+.table tbody tr{
+  background:#ffffff;
+  border-radius:14px;
+  box-shadow:0 6px 18px rgba(0,0,0,.05);
+}
+
+/* CELL */
+.table tbody td{
+  padding:14px;
+  vertical-align:middle;
+  font-size:14px;
+  color:var(--text);
+}
+
+/* STUDENT */
+.student-name{
+  font-weight:800;
+}
+
+.student-email{
+  font-size:12px;
+  color:#64748b;
+}
+
+/* SCHOLARSHIP */
+.scholarship-title{
+  font-weight:700;
+}
+
+/* BADGE */
+.awarded-badge{
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:#fff;
+  font-weight:800;
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:12px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  box-shadow:0 6px 16px rgba(34,197,94,.35);
+}
+
+/* EMPTY */
+.empty-box{
+  background:var(--green-soft);
+  border:1px dashed var(--border);
+  border-radius:16px;
+  padding:30px;
+  text-align:center;
+  color:var(--muted);
+}
+.status-badge{
+  font-size:12px;
+  font-weight:800;
+  padding:6px 14px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+/* 🏆 AWARDED (SPECIAL) */
+.status-awarded{
+  background:linear-gradient(
+    135deg,
+    #facc15,
+    #fde68a,
+    #facc15
+  );
+  color:#7c2d12;
+  box-shadow:0 0 0 rgba(250,204,21,.6);
+  animation:awardGlow 2s infinite;
+}
+
+/* ✨ Sparkle Icon */
+.sparkle-icon{
+  animation:sparkle 1.5s infinite ease-in-out;
+}
+
+/* Glow Animation */
+@keyframes awardGlow{
+  0%{
+    box-shadow:0 0 0 rgba(250,204,21,.4);
+  }
+  50%{
+    box-shadow:0 0 12px rgba(250,204,21,.8);
+  }
+  100%{
+    box-shadow:0 0 0 rgba(250,204,21,.4);
+  }
+}
+
+/* Icon sparkle */
+@keyframes sparkle{
+  0%{ transform:scale(1); }
+  50%{ transform:scale(1.15) rotate(5deg); }
+  100%{ transform:scale(1); }
+}
+</style>
+
+<!-- HEADER -->
+<div class="page-header">
+  <i class="fa fa-trophy"></i>
+  Awarded Students
+</div>
+
+<p class="text-muted mb-3">
+  These students have been officially awarded scholarships.
+</p>
+
+<!-- TABLE -->
+<div class="awarded-card">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Scholarship</th>
+          <th>AI Score</th>
+          <th>Awarded On</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for app in applications %}
+        <tr>
+
+          <!-- STUDENT -->
+          <td>
+            <div class="student-name">
+              {{ app.student.full_name }}
+            </div>
+            <div class="student-email">
+              {{ app.student.email }}
+            </div>
+          </td>
+
+          <!-- SCHOLARSHIP -->
+          <td>
+            <div class="scholarship-title">
+              {{ app.scholarship.title }}
+            </div>
+            <small class="text-muted">
+              Code: {{ app.scholarship.scholarship_code }}
+            </small>
+          </td>
+
+          <!-- AI SCORE -->
+          <td>
+            <strong class="text-success">
+              {{ app.ai_score }}%
+            </strong>
+          </td>
+
+          <!-- DATE -->
+          <td>
+            {{ app.updated_at|date:"d M Y" }}
+          </td>
+
+          <!-- STATUS -->
+          <td>
+            <span class="status-badge status-awarded">
+              <i class="fa fa-trophy"></i>
+              Awarded
+            </span>
+          </td>
+
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5">
+            <div class="empty-box">
+              <i class="fa fa-info-circle mb-2"></i><br>
+              No scholarships have been awarded yet.
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+
+    </table>
+  </div>
+</div>
+
+{% endblock %}

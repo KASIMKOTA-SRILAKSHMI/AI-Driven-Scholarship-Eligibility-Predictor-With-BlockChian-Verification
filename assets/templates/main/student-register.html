@@ -1,0 +1,252 @@
+{% extends "base-main.html" %}
+{% load static %}
+
+{% block title %}Student Registration | AI Scholarship Portal{% endblock %}
+
+{% block content %}
+
+<style>
+/* Registration Card */
+.register-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 85vh;
+  padding: 20px;
+}
+
+.register-card {
+  display: flex;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  border-radius: 20px;
+  max-width: 950px;
+  width: 100%;
+  box-shadow: 0 12px 50px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.register-image {
+  width: 45%;
+}
+
+.register-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.register-form {
+  width: 55%;
+  padding: 40px;
+}
+
+.register-form h2 {
+  color: #18d26e;
+  font-weight: 700;
+  margin-bottom: 25px;
+}
+
+.input-group-text {
+  background: #18d26e;
+  border: none;
+  color: #fff;
+}
+
+.form-control:focus {
+  border-color: #18d26e;
+  box-shadow: 0 0 0 0.2rem rgba(24, 210, 110, 0.25);
+}
+
+.btn-register {
+  background-color: #18d26e;
+  border-color: #18d26e;
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-register:hover {
+  background-color: #fff;
+  color: #18d26e;
+}
+
+@media (max-width: 768px) {
+  .register-card {
+    flex-direction: column;
+  }
+  .register-image {
+    width: 100%;
+    height: 220px;
+  }
+  .register-form {
+    width: 100%;
+  }
+}
+.page-hero {
+  position: relative;
+  height: 320px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.page-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+/* SAME overlay logic as hero */
+.page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--background-color), transparent 30%);
+  z-index: 2;
+}
+
+.page-hero-container {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding-top: 80px; /* avoids navbar overlap */
+}
+
+.page-hero h1 {
+  color: #fff;
+  font-size: 42px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.breadcrumbs {
+  color: #d1d5db;
+  font-size: 15px;
+}
+
+.breadcrumbs a {
+  color: var(--accent-color);
+  font-weight: 500;
+}
+
+.breadcrumbs span {
+  margin: 0 6px;
+}
+</style>
+
+<!-- ===== Breadcrumb / Page Hero ===== -->
+<section class="page-hero dark-background">
+  <img src="{% static 'main/img/hero-carousel/hero-carousel-1.jpg' %}" alt="Student Registration">
+
+  <div class="page-hero-container">
+    <h1>Student Registration</h1>
+    <p>
+      Register to check your scholarship eligibility using AI-powered analysis
+      with blockchain-secured verification.
+    </p>
+
+    <nav class="breadcrumbs">
+      <a href="{% url 'index' %}">Home</a>
+      <span>/</span>
+      <span>Student Registration</span>
+    </nav>
+  </div>
+</section>
+
+<!-- ===== Registration Form ===== -->
+<div class="register-container">
+  <div class="register-card">
+
+    <!-- Left Image -->
+    <div class="register-image">
+      <img src="{% static 'main/img/student-register.jpg' %}" alt="Student Registration">
+    </div>
+
+    <!-- Right Form -->
+    <div class="register-form">
+      <h2>Create Student Account</h2>
+
+      <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <div class="mb-3 input-group">
+          <span class="input-group-text"><i class="bi bi-person"></i></span>
+          <input type="text" name="full_name" class="form-control" placeholder="Full Name" required>
+        </div>
+
+        <div class="mb-3 input-group">
+          <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+          <input type="email" name="email" class="form-control" placeholder="Email Address" required>
+        </div>
+        <div class="mb-3 input-group">
+  <span class="input-group-text"><i class="bi bi-phone"></i></span>
+  <input type="text" name="mobile" class="form-control" placeholder="Mobile Number" required>
+</div>
+
+           <div class="mb-3 input-group">
+            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+          <input type="text" name="student_id" class="form-control" placeholder="Student ID / Roll Number" required>
+        </div>
+         <div class="mb-3 input-group">
+    <span class="input-group-text"><i class="bi bi-building"></i></span>
+    <input type="text" name="college_name" class="form-control"
+           placeholder="College / University Name" required>
+  </div>
+        <div class="mb-3 input-group">
+          <span class="input-group-text"><i class="bi bi-mortarboard"></i></span>
+          <input type="text" name="qualification" class="form-control" placeholder="Highest Qualification" required>
+        </div>
+
+        <div class="mb-3 input-group">
+          <span class="input-group-text"><i class="bi bi-currency-rupee"></i></span>
+          <input type="number"
+       name="annual_income"
+       step="0.01"
+       min="0"
+       class="form-control"
+       placeholder="Annual Family Income"
+       required>
+
+        </div>
+
+        <div class="mb-3 input-group">
+          <span class="input-group-text"><i class="bi bi-lock"></i></span>
+          <input type="password" name="password" class="form-control" placeholder="Create Password" required>
+        </div>
+         <!-- Profile Image Upload -->
+<div class="mb-3 input-group">
+  <span class="input-group-text">
+    <i class="bi bi-image"></i>
+  </span>
+  <input
+    type="file"
+    name="profile_image"
+    class="form-control"
+    accept="image/*"
+    required
+  >
+</div>
+
+        <button type="submit" class="btn btn-register w-100">
+          Register & Check Eligibility
+        </button>
+         <!-- Login link -->
+      <p class="text-center mt-3 text-muted">
+        Already registered?
+        <a href="{% url 'student_login' %}" class="forgot-link">Login here</a>
+      </p>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

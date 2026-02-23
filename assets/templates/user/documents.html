@@ -1,0 +1,264 @@
+{% extends "base-user.html" %}
+{% block title %}Document Verification{% endblock %}
+
+{% block content %}
+
+<style>
+:root{
+  --green:#22c55e;
+  --green-dark:#16a34a;
+  --green-soft:#f0fdf4;
+  --border:#dcfce7;
+  --muted:#6b7280;
+  --text:#111827;
+}
+
+.doc-card{
+  background:linear-gradient(180deg,#ffffff 0%, var(--green-soft) 100%);
+  border-radius:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+  border:1px solid var(--border);
+  padding:28px;
+}
+
+.doc-title{
+  font-size:22px;
+  font-weight:700;
+  color:var(--text);
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.doc-title i{ color:var(--green); }
+
+.doc-sub{
+  color:var(--muted);
+  margin-bottom:24px;
+  font-size:14px;
+}
+
+.upload-btn{
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  border:none;
+  font-weight:700;
+  border-radius:999px;
+  padding:12px 22px;
+  color:#fff;
+}
+
+.upload-btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 10px 25px rgba(34,197,94,.3);
+}
+
+.table th{
+  font-size:13px;
+  color:#166534;
+  font-weight:700;
+}
+
+.table td{
+  font-size:14px;
+  vertical-align:middle;
+}
+
+.tx-text{
+  font-size:12px;
+  color:#047857;
+}
+
+.hash-text{
+  font-size:12px;
+  color:#6b7280;
+}
+
+.empty-row{
+  background:#f9fafb;
+  border-radius:8px;
+  padding:14px;
+}
+.status-muted {
+  font-size: 13px;
+  color: #6b7280;
+}
+/* VERIFIED BADGE */
+.badge-verified {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 6px 14px rgba(34,197,94,0.35);
+}
+
+/* PENDING / NOT ANCHORED */
+.status-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.status-pending i {
+  color: #9ca3af;
+}
+
+</style>
+
+<div class="container-fluid">
+  <div class="doc-card">
+
+    <!-- HEADER -->
+    <div class="doc-title">
+      <i class="fa fa-shield-halved"></i>
+      Document Verification
+    </div>
+    <div class="doc-sub">
+      Upload and verify required documents for scholarship and eligibility checks
+    </div>
+
+    <!-- UPLOAD FORM -->
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="row g-3 align-items-end">
+
+        <div class="col-md-4">
+          <label class="form-label small text-muted">Document Type</label>
+          <select name="document_type" class="form-control" required>
+            <option value="">Select Document Type</option>
+            <option value="tenth_marksheet">10th Marksheet</option>
+            <option value="twelfth_marksheet">12th Marksheet</option>
+            <option value="bonafide">Bonafide Certificate</option>
+            <option value="income_certificate">Income Certificate</option>
+            <option value="parent_income">Parent Income Proof</option>
+            <option value="caste_certificate">Caste Certificate</option>
+            <option value="minority_certificate">Minority Certificate</option>
+            <option value="disability_certificate">Disability Certificate</option>
+            <option value="id_proof">ID Proof</option>
+          </select>
+        </div>
+
+        <div class="col-md-5">
+          <label class="form-label small text-muted">Upload File</label>
+          <input type="file" name="document_file" class="form-control" required>
+        </div>
+
+        <div class="col-md-3">
+          <button class="upload-btn w-100">
+            <i class="fa fa-cloud-arrow-up me-2"></i>
+            Upload Document
+          </button>
+        </div>
+
+      </div>
+    </form>
+
+    <!-- UPLOADED DOCUMENTS -->
+    <h6 class="mt-4 fw-bold">
+      <i class="fa fa-folder-open text-success me-2"></i>
+      Uploaded Documents
+    </h6>
+
+    <table class="table align-middle mt-3">
+      <thead>
+        <tr>
+          <th>Document</th>
+          <th>Status</th>
+          <th>Uploaded</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for doc in documents %}
+        <tr>
+
+          <!-- DOCUMENT INFO -->
+          <td>
+            <strong>{{ doc.get_document_type_display }}</strong><br>
+
+            {% if doc.tx_hash %}
+              <div class="tx-text mt-1">
+                TX: {{ doc.tx_hash|slice:":12" }}…
+              </div>
+            {% endif %}
+
+            {% if doc.onchain_hash %}
+              <div class="hash-text">
+                Hash: {{ doc.onchain_hash|slice:":12" }}…
+              </div>
+            {% endif %}
+          </td>
+
+          <!-- STATUS -->
+       <td>
+  {% if doc.is_anchored %}
+    <span class="badge-verified">
+      <i class="fa fa-shield-check"></i>
+      Verified
+    </span>
+  {% else %}
+    <span class="status-pending">
+      <i class="fa fa-clock"></i>
+      Not yet on blockchain
+    </span>
+  {% endif %}
+</td>
+
+
+          <!-- DATE -->
+          <td class="text-muted">
+            {{ doc.uploaded_at|date:"d M Y" }}<br>
+            {{ doc.uploaded_at|date:"H:i" }}
+          </td>
+
+          <!-- ACTIONS -->
+          <td class="text-end">
+  <!-- VIEW -->
+  <a href="{{ doc.document_file.url }}"
+     target="_blank"
+     class="btn btn-sm btn-outline-success">
+    <i class="fa fa-eye"></i>
+  </a>
+
+  <!-- DOWNLOAD -->
+  <a href="{{ doc.document_file.url }}"
+     download
+     class="btn btn-sm btn-outline-secondary">
+    <i class="fa fa-download"></i>
+  </a>
+
+  <!-- DELETE -->
+  <a href="{% url 'delete_student_document' doc.id %}"
+     class="btn btn-sm btn-outline-danger"
+     onclick="return confirm('Are you sure you want to delete this document? This action cannot be undone.')">
+    <i class="fa fa-trash"></i>
+  </a>
+</td>
+
+
+        </tr>
+
+        {% empty %}
+        <tr>
+          <td colspan="4">
+            <div class="text-center text-muted empty-row">
+              <i class="fa fa-file-circle-xmark me-2"></i>
+              No documents uploaded yet.
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+  </div>
+</div>
+
+{% endblock %}

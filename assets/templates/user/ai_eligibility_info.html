@@ -1,0 +1,356 @@
+{% extends "base-user.html" %}
+{% block title %}AI Eligibility Check{% endblock %}
+
+{% block content %}
+
+<style>
+/* ================= CARD ================= */
+.ai-card{
+  background:#ffffff;
+  border-radius:18px;
+  padding:26px 30px;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+/* ================= HEADER ================= */
+.ai-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+
+.ai-percent{
+  background:#22c55e;
+  color:#fff;
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+}
+
+/* ================= MAIN SPLIT ================= */
+.ai-layout{
+  display:grid;
+  grid-template-columns:60% 40%;
+  gap:36px;
+  margin-top:24px;
+}
+
+/* ================= AI INFO ================= */
+.ai-info-card{
+  background:#f9fafb;
+  border-radius:16px;
+  padding:22px 24px;
+}
+
+.ai-info-block h6{
+  font-weight:700;
+  font-size:15px;
+  color:#0f172a;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+}
+
+.ai-info-block h6 i{ color:#22c55e; }
+
+.ai-info-block ul{
+  padding-left:18px;
+  margin:0;
+  font-size:14px;
+  color:#475569;
+  line-height:1.7;
+}
+
+.ai-divider{
+  height:1px;
+  background:#e5e7eb;
+  margin:18px 0;
+}
+
+/* ================= VERTICAL JOURNEY ================= */
+.vertical-journey{
+  display:grid;
+  grid-template-columns:auto 58px;
+  gap:28px;
+  align-items:stretch;
+}
+
+/* TRACK */
+.v-track{
+  position:relative;
+  width:7px;
+  height:100px;
+  background:#e5e7eb;
+  border-radius:999px;
+  margin-left:15px;
+}
+
+.v-progress{
+  position:absolute;
+  bottom:0;
+  left:0;
+  width:100%;
+  height: {{ completion_percent }}%;
+  background:#22c55e;
+  border-radius:999px;
+  transition:height .4s ease;
+}
+
+/* STEPS */
+.v-steps{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  height:200px;
+  margin-left:110px;
+}
+
+.v-step{
+  position:relative;
+  font-size:14px;
+  color:#64748b;
+  padding-right:54px;
+}
+
+.v-step.active{
+  color:#16a34a;
+  font-weight:600;
+}
+
+/* ICONS */
+.v-icon{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:#e5e7eb;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:absolute;
+  right:-18px;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:2;
+}
+
+.v-step.active .v-icon{
+  background:#22c55e;
+  color:#fff;
+  box-shadow:0 0 0 6px rgba(34,197,94,.18);
+}
+
+/* ================= CTA ================= */
+.ai-btn{
+  background:#22c55e;
+  border:none;
+  color:#fff;
+  padding:12px 26px;
+  border-radius:999px;
+  font-weight:700;
+}
+
+.ai-btn:disabled{
+  background:#94a3b8;
+  cursor:not-allowed;
+}
+
+.hint-box{
+  background:#fefce8;
+  border:1px dashed #facc15;
+  padding:12px 14px;
+  border-radius:12px;
+  font-size:13px;
+  color:#92400e;
+  margin-top:16px;
+}
+
+/* CTA hover */
+.ai-btnn{
+  background:#22c55e;
+  color:#fff;
+  padding:12px 26px;
+  border-radius:999px;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  transition:
+    background 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.2s ease;
+}
+
+.ai-btnn:hover{
+  background:#16a34a;
+  box-shadow:0 12px 30px rgba(34,197,94,0.45);
+  transform:translateY(-3px);
+  color:#fff;
+}
+
+.ai-btnn:hover i{
+  transform:translateX(6px);
+  transition:transform 0.25s ease;
+}
+
+
+/* ================= AI LOADING OVERLAY (ADDED) ================= */
+.ai-loading-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(255,255,255,0.95);
+  z-index:9999;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+
+.ai-loading-box{
+  max-width:420px;
+}
+
+.ai-loading-box i{
+  color:#22c55e;
+}
+
+.ai-loading-box p{
+  font-size:20px;
+  color:#475569;
+  margin-top:14px;
+}
+</style>
+
+<!-- ================= AI LOADER (ADDED) ================= -->
+<div id="aiLoader" class="ai-loading-overlay">
+  <div class="ai-loading-box">
+    <i class="fa fa-spinner fa-spin fa-4x"></i>
+    <p id="aiLoadingText">Analyzing your profile...</p>
+  </div>
+</div>
+
+<div class="ai-card">
+
+  <!-- HEADER -->
+  <div class="ai-header">
+    <h4 class="fw-bold mb-0">
+      <i class="fa fa-brain text-success me-2"></i>
+      AI Scholarship Eligibility
+    </h4>
+    <span class="ai-percent">{{ completion_percent }}% Complete</span>
+  </div>
+
+  <p class="text-muted small mb-3">
+    Complete your profile to unlock AI-powered scholarship eligibility checks.
+  </p>
+
+  <!-- MAIN CONTENT -->
+  <div class="ai-layout">
+
+    <!-- LEFT -->
+    <div class="ai-info-card">
+      <div class="ai-info-block">
+        <h6><i class="fa fa-search"></i> What AI checks</h6>
+        <ul>
+          <li>Academic performance (CGPA, course, year)</li>
+          <li>Financial background (income, category, disability)</li>
+          <li>Document availability & verification</li>
+        </ul>
+      </div>
+
+      <div class="ai-divider"></div>
+
+      <div class="ai-info-block">
+        <h6><i class="fa fa-gears"></i> How it works</h6>
+        <ul>
+          <li>Uses your personal Gemini AI API key</li>
+          <li>Matches your profile with scholarship rules</li>
+          <li>Generates eligibility score with explanation</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="vertical-journey">
+
+      <div class="v-steps">
+        <div class="v-step {% if completion_percent >= 25 %}active{% endif %}">
+          <div class="v-icon"><i class="fa fa-user"></i></div> Basic Profile
+        </div>
+        <div class="v-step {% if completion_percent >= 50 %}active{% endif %}">
+          <div class="v-icon"><i class="fa fa-book-open"></i></div> Academic Details
+        </div>
+        <div class="v-step {% if completion_percent >= 75 %}active{% endif %}">
+          <div class="v-icon"><i class="fa fa-wallet"></i></div> Financial Details
+        </div>
+        <div class="v-step {% if completion_percent == 100 %}active{% endif %}">
+          <div class="v-icon"><i class="fa fa-folder-open"></i></div> Documents Upload
+        </div>
+      </div>
+
+      <div class="v-track">
+        <div class="v-progress"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- INCOMPLETE WARNING -->
+  {% if completion_percent < 100 %}
+  <div class="alert alert-warning mt-4">
+    <h6 class="fw-bold mb-2">
+      <i class="fa fa-triangle-exclamation me-2"></i>
+      Complete your profile to continue
+    </h6>
+    <ul class="small mb-2">
+      {% for section in missing_sections %}
+        <li><i class="fa fa-circle-minus text-danger me-1"></i> {{ section }}</li>
+      {% endfor %}
+    </ul>
+    <p class="small text-muted mb-0">
+      AI eligibility checks require <strong>100% profile completion</strong>.
+    </p>
+  </div>
+  {% endif %}
+
+  <!-- CTA -->
+  {% if completion_percent == 100 %}
+  <div class="text-end mt-4">
+    <a href="{% url 'student_scholarships' %}"
+       class="ai-btnn"
+       onclick="startAIAnalysis()">
+      <i class="fa fa-graduation-cap me-2"></i>
+      Check Eligible Scholarships
+    </a>
+  </div>
+  {% else %}
+  <div class="hint-box">
+    ⚠️ Your profile is incomplete. Complete all sections to enable AI eligibility checking.
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+function startAIAnalysis(){
+  document.getElementById("aiLoader").style.display = "flex";
+
+  const texts = [
+    "Analyzing your profile...",
+    "Checking academic eligibility...",
+    "Evaluating financial criteria...",
+    "Matching scholarship rules...",
+    "Finalizing AI results..."
+  ];
+
+  let i = 0;
+  setInterval(() => {
+    document.getElementById("aiLoadingText").innerText = texts[i];
+    i = (i + 1) % texts.length;
+  }, 2000);
+}
+</script>
+
+{% endblock %}

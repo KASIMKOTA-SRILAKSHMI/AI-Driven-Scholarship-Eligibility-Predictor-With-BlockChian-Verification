@@ -1,0 +1,178 @@
+{% extends "base-user.html" %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<style>
+/* ===== LAYOUT ===== */
+.notifications-wrap{
+  max-width:880px;
+  margin:auto;
+}
+
+/* ===== CARD ===== */
+.notif-card{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  background:#ffffff;
+  border-radius:14px;
+  padding:18px 22px;
+  margin-bottom:14px;
+  border:1px solid #e5e7eb;
+  transition:all .2s ease;
+}
+
+.notif-card:hover{
+  background:#f9fafb;
+  transform:translateY(-2px);
+}
+
+/* ===== LEFT ACCENT ===== */
+.notif-card::before{
+  content:"";
+  width:4px;
+  height:100%;
+  border-radius:8px;
+  background:#e5e7eb;
+  margin-right:4px;
+}
+
+.notif-awarded::before{ background:#facc15; }
+.notif-approved::before{ background:#22c55e; }
+.notif-unread::before{ background:#3b82f6; }
+
+/* ===== ICON ===== */
+.notif-icon{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  background:#f1f5f9;
+  color:#334155;
+  flex-shrink:0;
+}
+
+.icon-awarded{ background:#fef9c3; color:#854d0e; }
+.icon-approved{ background:#dcfce7; color:#166534; }
+.icon-unread{ background:#e0f2fe; color:#1d4ed8; }
+
+/* ===== CONTENT ===== */
+.notif-content{
+  flex:1;
+}
+
+.notif-title{
+  font-size:15px;
+  font-weight:700;
+  color:#0f172a;
+}
+
+.notif-msg{
+  font-size:14px;
+  color:#475569;
+  margin-top:4px;
+}
+
+.notif-time{
+  font-size:12px;
+  color:#94a3b8;
+  margin-top:6px;
+}
+
+/* ===== STATUS BADGE ===== */
+.notif-badge{
+  font-size:12px;
+  font-weight:700;
+  padding:6px 14px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+
+.badge-awarded{ background:#facc15; color:#854d0e; }
+.badge-approved{ background:#22c55e; color:#ffffff; }
+.badge-new{ background:#3b82f6; color:#ffffff; }
+
+/* ===== LINK RESET ===== */
+.notif-link{
+  text-decoration:none;
+  color:inherit;
+  display:block;
+}
+</style>
+
+<div class="notifications-wrap">
+
+  <h4 class="fw-bold mb-4">
+    <i class="fa fa-bell text-success me-2"></i>
+    Notifications
+  </h4>
+
+  {% for n in notifications %}
+  <a href="{% url 'user_notification_detail' n.id %}" class="notif-link">
+
+    {% if "award" in n.title|lower or "award" in n.message|lower %}
+    <!-- AWARDED -->
+    <div class="notif-card notif-awarded">
+
+      <div class="notif-icon icon-awarded">
+        <i class="fa fa-trophy"></i>
+      </div>
+
+      <div class="notif-content">
+        <div class="notif-title">{{ n.title }}</div>
+        <div class="notif-msg">{{ n.message }}</div>
+        <div class="notif-time">{{ n.created_at|date:"d M Y, h:i A" }}</div>
+      </div>
+
+      <span class="notif-badge badge-awarded">Awarded</span>
+    </div>
+
+    {% elif "approved" in n.title|lower or "approved" in n.message|lower %}
+    <!-- APPROVED -->
+    <div class="notif-card notif-approved">
+
+      <div class="notif-icon icon-approved">
+        <i class="fa fa-check"></i>
+      </div>
+
+      <div class="notif-content">
+        <div class="notif-title">{{ n.title }}</div>
+        <div class="notif-msg">{{ n.message }}</div>
+        <div class="notif-time">{{ n.created_at|date:"d M Y, h:i A" }}</div>
+      </div>
+
+      <span class="notif-badge badge-approved">Approved</span>
+    </div>
+
+    {% else %}
+    <!-- NORMAL / UNREAD -->
+    <div class="notif-card {% if not n.is_read %}notif-unread{% endif %}">
+
+      <div class="notif-icon {% if not n.is_read %}icon-unread{% endif %}">
+        <i class="fa fa-bell"></i>
+      </div>
+
+      <div class="notif-content">
+        <div class="notif-title">{{ n.title }}</div>
+        <div class="notif-msg">{{ n.message }}</div>
+        <div class="notif-time">{{ n.created_at|date:"d M Y, h:i A" }}</div>
+      </div>
+
+      {% if not n.is_read %}
+        <span class="notif-badge badge-new">New</span>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </a>
+  {% empty %}
+    <p class="text-muted text-center mt-5">
+      No notifications yet.
+    </p>
+  {% endfor %}
+
+</div>
+{% endblock %}

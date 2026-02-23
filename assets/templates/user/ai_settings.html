@@ -1,0 +1,210 @@
+{% extends "base-user.html" %}
+
+{% block content %}
+<style>
+:root{
+  --green:#22c55e;
+  --green-dark:#16a34a;
+  --green-soft:#f0fdf4;
+  --border:#dcfce7;
+  --text:#111827;
+  --muted:#6b7280;
+}
+
+/* PAGE HEADER */
+.ai-header h3{
+  font-weight:800;
+  color:var(--text);
+  display:flex;
+  align-items:center;
+}
+
+.ai-header i{
+  font-size:22px;
+}
+
+/* CARD */
+.ai-card{
+  background:#ffffff;
+  border-radius:18px;
+  border:1px solid var(--border);
+  box-shadow:0 12px 30px rgba(0,0,0,.06);
+}
+
+/* STATUS ROW */
+.ai-status{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:6px;
+}
+
+/* BADGES */
+.badge{
+  font-size:12px;
+  font-weight:700;
+  padding:6px 14px;
+  border-radius:999px;
+}
+
+.bg-success{
+  background:linear-gradient(135deg,var(--green),var(--green-dark)) !important;
+}
+
+.bg-warning{
+  background:#fde68a !important;
+}
+
+.bg-danger{
+  background:#fecaca !important;
+  color:#7f1d1d !important;
+}
+
+.bg-secondary{
+  background:#e5e7eb !important;
+  color:#374151 !important;
+}
+
+/* BUTTON */
+.theme-green-btn{
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  border:none;
+  color:#fff;
+  font-weight:700;
+  padding:10px 20px;
+  border-radius:999px;
+  box-shadow:0 8px 20px rgba(22,163,74,0.35);
+  transition:all .2s ease;
+}
+
+.theme-green-btn:hover{
+  box-shadow:0 10px 24px rgba(22,163,74,.45);
+  transform:translateY(-1px);
+}
+
+/* DIALOG */
+.verify-dialog{
+  border:none;
+  border-radius:18px;
+  padding:24px;
+  max-width:420px;
+  width:100%;
+  box-shadow:0 24px 60px rgba(0,0,0,.35);
+}
+
+.verify-dialog::backdrop{
+  background:rgba(17,24,39,.55);
+}
+</style>
+
+<div class="container mt-4">
+
+  <!-- HEADER -->
+  <div class="ai-header mb-3">
+    <h3>
+      <i class="fa fa-robot text-success me-2"></i>
+      Gemini AI Settings
+    </h3>
+
+    <p class="text-muted mt-1">
+      Configure how AI evaluates your profile, checks scholarship eligibility,
+      and generates personalized insights.
+    </p>
+  </div>
+
+  <!-- CARD -->
+  <div class="ai-card p-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+      <div>
+        <p class="text-muted small mb-2">
+          <i class="fa fa-sliders me-1"></i>
+          This key controls AI-powered eligibility checks, explanations,
+          and smart recommendations.
+        </p>
+
+        <div class="ai-status">
+          <strong>
+            <i class="fa fa-circle-info me-1"></i>
+            AI Status:
+          </strong>
+
+          {% if ai_status == "active" %}
+            <span class="badge bg-success">
+              <i class="fa fa-check-circle me-1"></i> Active
+            </span>
+          {% elif ai_status == "quota" %}
+            <span class="badge bg-warning text-dark">
+              <i class="fa fa-hourglass-half me-1"></i> Quota Exceeded
+            </span>
+          {% elif ai_status == "invalid" %}
+            <span class="badge bg-danger">
+              <i class="fa fa-triangle-exclamation me-1"></i> Invalid Key
+            </span>
+          {% else %}
+            <span class="badge bg-secondary">
+              <i class="fa fa-key me-1"></i> Not Set
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <button class="theme-green-btn" onclick="openAIKeyDialog()">
+        <i class="fa fa-key me-2"></i>
+        Manage AI Key
+      </button>
+
+    </div>
+  </div>
+
+</div>
+
+{% include "user/ai_key_dialog.html" %}
+
+<script>
+function openAIKeyDialog(){
+  document.getElementById("aiKeyDialog").showModal();
+}
+
+function closeKeyDialog(){
+  document.getElementById("aiKeyDialog").close();
+}
+</script>
+
+<script>
+document.getElementById("aiKeyForm").addEventListener("submit", function(e){
+  e.preventDefault();
+
+  const apiKey = document.getElementById("ai_key_input").value;
+
+  fetch("/ai/save-key/",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "X-CSRFToken":"{{ csrf_token }}"
+    },
+    body:JSON.stringify({ api_key: apiKey })
+  })
+  .then(res=>res.json())
+  .then(data=>{
+    if(data.success){
+      Swal.fire({
+        icon:"success",
+        title:"AI Key Updated",
+        text:"Your Gemini AI key has been saved successfully",
+        timer:2000,
+        showConfirmButton:false
+      });
+      closeKeyDialog();
+    }else{
+      Swal.fire("Error",data.error || "Failed to save key","error");
+    }
+  })
+  .catch(()=>{
+    Swal.fire("Error","Server error while saving key","error");
+  });
+});
+</script>
+
+{% endblock %}

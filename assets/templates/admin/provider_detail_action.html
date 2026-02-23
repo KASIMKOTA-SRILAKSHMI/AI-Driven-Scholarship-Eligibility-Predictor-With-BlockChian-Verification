@@ -1,0 +1,824 @@
+{% extends "admin_base.html" %}
+{% load static %}
+{% block content %}
+
+<style>
+/* ===== LAYOUT ===== */
+.admin-wrapper{
+  background:#f8fafc;
+  padding:24px;
+  border-radius:14px;
+}
+
+/* HEADER */
+.admin-header{
+  background:linear-gradient(135deg,#16a34a,#22c55e);
+  color:#fff;
+  padding:22px 26px;
+  border-radius:14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+/* SUMMARY */
+.provider-summary{
+  background:#fff;
+  margin-top:-18px;
+  padding:22px;
+  border-radius:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+  display:grid;
+  grid-template-columns:90px auto;
+  gap:20px;
+  align-items:center;
+}
+
+.provider-logo{
+  width:80px;
+  height:80px;
+  border-radius:12px;
+  object-fit:cover;
+}
+
+/* SECTIONS */
+.admin-section{
+  background:#fff;
+  margin-top:20px;
+  padding:22px;
+  border-radius:14px;
+  box-shadow:0 8px 22px rgba(0,0,0,.06);
+}
+
+.admin-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+}
+
+.admin-label{
+  font-size:12px;
+  color:#64748b;
+}
+
+.admin-value{
+  font-weight:600;
+  color:#020617;
+}
+
+/* STATUS */
+.status-pill{
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+}
+.status-approved{ background:#dcfce7; color:#166534; }
+.status-pending{ background:#fef9c3; color:#854d0e; }
+.status-rejected{ background:#fee2e2; color:#991b1b; }
+.status-awarded{ background:#ede9fe; color:#6d28d9; }
+
+/* ACTION BAR */
+.admin-action-bar{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+
+.action-btn{
+  padding:8px 18px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+  border:none;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:.25s;
+  text-decoration:none;
+  color:#fff;
+}
+
+/* BUTTON COLORS */
+.btn-approve{ background:linear-gradient(135deg,#16a34a,#22c55e); }
+.btn-hold{ background:linear-gradient(135deg,#f59e0b,#d97706); }
+.btn-reject{ background:linear-gradient(135deg,#dc2626,#b91c1c); }
+.btn-block{ background:linear-gradient(135deg,#020617,#334155); }
+.btn-activity{ background:linear-gradient(135deg,#2563eb,#1d4ed8); }
+
+/* BACK BUTTON */
+.admin-back-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 18px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+  text-decoration:none;
+  background:#fff;
+  color:#0f172a;
+  border:1px solid #e5e7eb;
+  box-shadow:0 6px 18px rgba(15,23,42,.12);
+}
+
+/* ACTIVITY TOGGLE */
+#providerActivity{
+  display:none;
+}
+#providerActivity.show{
+  display:block;
+}
+/* ===== PROVIDER ACTIVITY STATS ===== */
+.activity-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:18px;
+}
+
+.activity-card{
+  background:linear-gradient(135deg,#ffffff,#f8fafc);
+  border-radius:16px;
+  padding:18px 20px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,.08);
+  transition:.25s ease;
+}
+
+.activity-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 16px 35px rgba(0,0,0,.12);
+}
+
+.activity-icon{
+  width:46px;
+  height:46px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  color:#fff;
+}
+
+.activity-info{
+  flex:1;
+}
+
+.activity-value{
+  font-size:1.6rem;
+  font-weight:800;
+  color:#020617;
+  line-height:1;
+}
+
+.activity-label{
+  font-size:13px;
+  color:#64748b;
+  margin-top:4px;
+}
+
+/* COLOR VARIANTS */
+.bg-blue{background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+.bg-green{background:linear-gradient(135deg,#16a34a,#22c55e);}
+.bg-red{background:linear-gradient(135deg,#dc2626,#b91c1c);}
+.bg-yellow{background:linear-gradient(135deg,#f59e0b,#d97706);}
+.bg-purple{background:linear-gradient(135deg,#7c3aed,#9333ea);}
+/* ===== SECTION HEADER ===== */
+.section-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+
+.section-subtext{
+  font-size:12px;
+  color:#64748b;
+}
+
+/* ===== TABLE WRAPPER ===== */
+.table-wrapper{
+  overflow-x:auto;
+  border-radius:14px;
+  border:1px solid #e5e7eb;
+}
+
+/* ===== ADMIN TABLE ===== */
+.admin-table{
+  margin:0;
+  background:#fff;
+}
+
+.admin-table thead th{
+  background:#f8fafc;
+  font-size:12px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:#475569;
+  padding:14px 16px;
+  border-bottom:1px solid #e5e7eb;
+  position:sticky;
+  top:0;
+  z-index:1;
+}
+
+.admin-table tbody td{
+  padding:14px 16px;
+  vertical-align:middle;
+  font-size:14px;
+  color:#020617;
+}
+
+.admin-table tbody tr{
+  transition:background .2s ease;
+}
+
+.admin-table tbody tr:hover{
+  background:#f1f5f9;
+}
+
+/* ===== EMPTY STATE ===== */
+.empty-row{
+  text-align:center;
+  padding:26px !important;
+  font-size:14px;
+  color:#94a3b8;
+  background:#fafafa;
+}
+
+/* ===== STATUS PILL (REUSE YOUR COLORS) ===== */
+.status-pill{
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  display:inline-block;
+}
+
+/* already defined in your CSS */
+.status-approved{ background:#dcfce7; color:#166534; }
+.status-rejected{ background:#fee2e2; color:#991b1b; }
+/* ===== SECTION HEADER ===== */
+.section-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+
+.section-subtext{
+  font-size:12px;
+  color:#64748b;
+}
+
+/* ===== TABLE WRAPPER ===== */
+.table-wrapper{
+  overflow-x:auto;
+  border-radius:14px;
+  border:1px solid #e5e7eb;
+}
+
+/* ===== ADMIN TABLE ===== */
+.admin-table{
+  margin:0;
+  background:#fff;
+}
+
+.admin-table thead th{
+  background:#f8fafc;
+  font-size:12px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:#475569;
+  padding:14px 16px;
+  border-bottom:1px solid #e5e7eb;
+  position:sticky;
+  top:0;
+  z-index:1;
+}
+
+.admin-table tbody td{
+  padding:14px 16px;
+  vertical-align:middle;
+  font-size:14px;
+  color:#020617;
+}
+
+.admin-table tbody tr{
+  transition:background .2s ease;
+}
+
+.admin-table tbody tr:hover{
+  background:#f1f5f9;
+}
+
+/* ===== EMPTY STATE ===== */
+.empty-row{
+  text-align:center;
+  padding:26px !important;
+  font-size:14px;
+  color:#94a3b8;
+  background:#fafafa;
+}
+
+/* ===== STATUS PILL COLORS ===== */
+.status-pill{
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  display:inline-block;
+}
+
+.status-approved{ background:#dcfce7; color:#166534; }
+.status-rejected{ background:#fee2e2; color:#991b1b; }
+.status-pending{ background:#fef9c3; color:#854d0e; }
+.status-awarded{ background:#ede9fe; color:#6d28d9; }
+/* TRUST SCORE PILL (ADMIN) */
+.trust-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 18px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+  color:#fff;
+  white-space:nowrap;
+  background:linear-gradient(135deg,#16a34a,#22c55e);
+  box-shadow:0 10px 25px rgba(34,197,94,.35);
+}
+
+.trust-pill i{
+  font-size:14px;
+}
+
+.trust-pill-muted{
+  background:#9ca3af;
+  color:#fff;
+  box-shadow:none;
+}
+
+</style>
+
+<div class="admin-wrapper">
+
+ <!-- HEADER -->
+  <div class="admin-header">
+    <div class="d-flex align-items-center gap-3">
+      <a href="{% url 'admin_scholarship_providers' %}" class="admin-back-btn">
+        <i class="fa fa-arrow-left"></i> Back
+      </a>
+      <div>
+        <h4>Provider Control Panel</h4>
+        <small>Administrative Actions & Profile</small>
+      </div>
+    </div>
+    <span><i class="fa fa-shield-alt me-1"></i> Admin Only</span>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="provider-summary" id="providerTop">
+
+    {% if provider.provider_image %}
+      <img src="{{ provider.provider_image.url }}" class="provider-logo">
+    {% else %}
+      <img src="{% static 'img/default-org.png' %}" class="provider-logo">
+    {% endif %}
+
+    <div>
+      <div class="provider-name">{{ provider.organization_name }}</div>
+      <div class="provider-meta">{{ provider.email }} • {{ provider.provider_type }}</div>
+
+      <!-- ✅ CURRENT STATUS (ADDED) -->
+      <div class="mt-2">
+        <span class="admin-label">Current Account Status</span><br>
+        <span class="status-pill
+          {% if provider.status == 'approved' %}status-approved
+          {% elif provider.status == 'pending' or provider.status == 'hold' %}status-pending
+          {% else %}status-rejected{% endif %}">
+          {{ provider.status|title }}
+        </span>
+      </div>
+
+      <!-- ✅ CHANGE STATUS LABEL (ADDED) -->
+      <div class="mt-3 admin-label fw-bold">
+        <i class="fa fa-exchange-alt me-1"></i>
+        Change Provider Status
+      </div>
+
+      <div class="admin-action-bar">
+
+        {% if provider.status != "approved" %}
+        <form method="post" action="{% url 'approve_scholarship_provider' provider.id %}">
+          {% csrf_token %}
+          <button class="action-btn btn-approve"><i class="fa fa-check"></i> Approve</button>
+        </form>
+        {% endif %}
+
+        <form method="post" action="{% url 'hold_scholarship_provider' provider.id %}">
+          {% csrf_token %}
+          <button class="action-btn btn-hold"><i class="fa fa-pause-circle"></i> Hold</button>
+        </form>
+
+        <form method="post" action="{% url 'reject_scholarship_provider' provider.id %}">
+          {% csrf_token %}
+          <button class="action-btn btn-reject"><i class="fa fa-times"></i> Reject</button>
+        </form>
+
+        <form method="post" action="{% url 'block_scholarship_provider' provider.id %}">
+          {% csrf_token %}
+          <button class="action-btn btn-block"><i class="fa fa-ban"></i> Block</button>
+        </form>
+
+        {% if trust.count > 0 %}
+          <div class="trust-pill">
+            <i class="fa fa-shield-halved"></i>
+            Trust Score: {{ trust.score }} / 5
+          </div>
+        {% else %}
+          <div class="trust-pill trust-pill-muted">
+            <i class="fa fa-shield"></i>
+            Trust Score N/A
+          </div>
+        {% endif %}
+        <!-- VIEW ACTIVITY -->
+        <button type="button"
+                class="action-btn btn-activity"
+                onclick="toggleActivity()">
+          <i class="fa fa-chart-line"></i>
+          <span id="activityBtnText">View Activity</span>
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- BASIC DETAILS -->
+  <div class="admin-section">
+    <h6>Basic Details</h6>
+    <div class="admin-grid">
+      <div><div class="admin-label">Organization</div><div class="admin-value">{{ provider.organization_name }}</div></div>
+      <div><div class="admin-label">Type</div><div class="admin-value">{{ provider.provider_type }}</div></div>
+      <div><div class="admin-label">Username</div><div class="admin-value">{{ provider.username }}</div></div>
+      <div><div class="admin-label">Created</div><div class="admin-value">{{ provider.created_at|date:"d M Y, h:i A" }}</div></div>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="admin-section">
+    <h6>Contact Information</h6>
+    <div class="admin-grid">
+      <div><div class="admin-label">Email</div><div class="admin-value">{{ provider.email }}</div></div>
+      <div><div class="admin-label">Phone</div><div class="admin-value">{{ provider.phone }}</div></div>
+      <div><div class="admin-label">Address</div><div class="admin-value">{{ provider.address }}</div></div>
+    </div>
+  </div>
+
+  <!-- STATUS -->
+  <div class="admin-section">
+    <h6>Verification & Status</h6>
+    <div class="admin-grid">
+      <div><div class="admin-label">OTP</div><div class="admin-value">{{ provider.otp_status|title }}</div></div>
+      <div><div class="admin-label">Verified</div><div class="admin-value">{{ provider.is_verified|yesno:"Yes,No" }}</div></div>
+      <div>
+        <div class="admin-label">Account Status</div>
+        <span class="status-pill
+          {% if provider.status == 'approved' %}status-approved
+          {% elif provider.status == 'pending' %}status-pending
+          {% else %}status-rejected{% endif %}">
+          {{ provider.status|title }}
+        </span>
+      </div>
+    </div>
+  </div>
+<!-- IDENTITY DOCUMENTS -->
+<div class="admin-section">
+  <h6>Identity & Organization Proofs</h6>
+
+  <div class="admin-grid">
+
+    <!-- Aadhaar -->
+    <div>
+      <div class="admin-label">Aadhaar Number</div>
+      <div class="admin-value">
+        ********{{ provider.aadhaar_number|slice:"-4:" }}
+      </div>
+    </div>
+
+    <!-- PAN -->
+    <div>
+      <div class="admin-label">PAN Number</div>
+      <div class="admin-value">
+        {{ provider.pan_number }}
+      </div>
+    </div>
+
+    <!-- Govt ID Proof -->
+    <div>
+      <div class="admin-label">Government ID Proof</div>
+      {% if provider.govt_id_proof %}
+        <a href="{{ provider.govt_id_proof.url }}"
+           target="_blank"
+           class="action-btn btn-activity"
+           style="padding:6px 14px;font-size:12px;">
+          <i class="fa fa-file-pdf"></i> View ID Proof
+        </a>
+      {% else %}
+        <span class="text-muted small">Not uploaded</span>
+      {% endif %}
+    </div>
+
+    <!-- Organization Proof -->
+    <div>
+      <div class="admin-label">Organization Proof</div>
+      {% if provider.organization_proof %}
+        <a href="{{ provider.organization_proof.url }}"
+           target="_blank"
+           class="action-btn btn-activity"
+           style="padding:6px 14px;font-size:12px;">
+          <i class="fa fa-file-contract"></i> View Organization Proof
+        </a>
+      {% else %}
+        <span class="text-muted small">Not uploaded</span>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+
+  <!-- ACTIVITY -->
+  <div id="providerActivity">
+
+   <div class="admin-section">
+  <h6>Provider Activity Overview</h6>
+
+  <div class="activity-grid">
+
+    <!-- Scholarships Posted -->
+    <div class="activity-card">
+      <div class="activity-icon bg-blue">
+        <i class="fa fa-graduation-cap"></i>
+      </div>
+      <div class="activity-info">
+        <div class="activity-value">{{ total_scholarships }}</div>
+        <div class="activity-label">Scholarships Posted</div>
+      </div>
+    </div>
+
+    <!-- Total Applications -->
+    <div class="activity-card">
+      <div class="activity-icon bg-purple">
+        <i class="fa fa-file-alt"></i>
+      </div>
+      <div class="activity-info">
+        <div class="activity-value">{{ total_applications }}</div>
+        <div class="activity-label">Total Applications</div>
+      </div>
+    </div>
+
+    <!-- Approved -->
+    <div class="activity-card">
+      <div class="activity-icon bg-green">
+        <i class="fa fa-check-circle"></i>
+      </div>
+      <div class="activity-info">
+        <div class="activity-value">{{ approved_count }}</div>
+        <div class="activity-label">Approved</div>
+      </div>
+    </div>
+
+    <!-- Rejected -->
+    <div class="activity-card">
+      <div class="activity-icon bg-red">
+        <i class="fa fa-times-circle"></i>
+      </div>
+      <div class="activity-info">
+        <div class="activity-value">{{ rejected_count }}</div>
+        <div class="activity-label">Rejected</div>
+      </div>
+    </div>
+
+    <!-- Awarded -->
+    <div class="activity-card">
+      <div class="activity-icon bg-yellow">
+        <i class="fa fa-trophy"></i>
+      </div>
+      <div class="activity-info">
+        <div class="activity-value">{{ awarded_count }}</div>
+        <div class="activity-label">Awarded</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+   <div class="admin-section">
+  <div class="section-header">
+    <h6>Scholarships & Dates</h6>
+    <span class="section-subtext">
+      All scholarships published by this provider
+    </span>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="table admin-table">
+      <thead>
+        <tr>
+          <th>Scholarship</th>
+          <th>Created On</th>
+          <th>Deadline</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in scholarships %}
+        <tr>
+          <td class="fw-semibold">{{ s.title }}</td>
+          <td>{{ s.created_at|date:"d M Y" }}</td>
+          <td>{{ s.deadline|date:"d M Y" }}</td>
+          <td>
+            {% if s.is_active %}
+              <span class="status-pill status-approved">Active</span>
+            {% else %}
+              <span class="status-pill status-rejected">Closed</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" class="empty-row">
+            <i class="fa fa-folder-open me-2"></i>
+            No scholarships published yet
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+   <div class="admin-section">
+  <div class="section-header">
+    <h6>Application Decisions</h6>
+    <span class="section-subtext">
+      Student applications and final decisions
+    </span>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="table admin-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Scholarship</th>
+          <th>Status</th>
+          <th>Last Updated</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td class="fw-semibold">
+            <i class="fa fa-user-graduate me-2 text-muted"></i>
+            {{ app.student.full_name }}
+          </td>
+
+          <td>{{ app.scholarship.title }}</td>
+
+          <td>
+            <span class="status-pill
+              {% if app.status == 'approved' %}status-approved
+              {% elif app.status == 'rejected' %}status-rejected
+              {% elif app.status == 'awarded' %}status-awarded
+              {% else %}status-pending{% endif %}">
+              {{ app.status|title }}
+            </span>
+          </td>
+
+          <td class="text-muted">
+            {{ app.updated_at|date:"d M Y, h:i A" }}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4" class="empty-row">
+            <i class="fa fa-inbox me-2"></i>
+            No applications found
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="admin-section">
+  <div class="section-header">
+    <h6>
+      <i class="fa fa-comments me-2 text-success"></i>
+      Student Feedback Summary
+    </h6>
+    <span class="section-subtext">
+      Feedback submitted after scholarship awards
+    </span>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="table admin-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Scholarship</th>
+          <th>Received Amount</th>
+          <th>Experience</th>
+          <th>Comments</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        {% for f in feedbacks %}
+        <tr>
+          <td class="fw-semibold">
+            <i class="fa fa-user-graduate me-2 text-muted"></i>
+            {{ f.student.full_name }}
+          </td>
+
+          <td>{{ f.application.scholarship.title }}</td>
+
+          <td>
+            {% if f.received_amount %}
+              <span class="status-pill status-approved">Yes</span>
+            {% else %}
+              <span class="status-pill status-rejected">No</span>
+            {% endif %}
+          </td>
+
+          <td>
+            <span class="fw-bold">{{ f.experience_rating }} / 5</span>
+          </td>
+
+          <td class="text-muted">
+            {{ f.comments|default:"—" }}
+          </td>
+
+          <td class="text-muted small">
+            {{ f.created_at|date:"d M Y" }}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="empty-row">
+            <i class="fa fa-inbox me-2"></i>
+            No feedback submitted yet
+          </td>
+        </tr>
+        {% endfor %}
+
+      </tbody>
+    </table>
+  </div>
+</div>
+
+  </div>
+
+</div>
+
+<script>
+function toggleActivity(){
+  const box = document.getElementById("providerActivity");
+  const text = document.getElementById("activityBtnText");
+
+  const isOpening = !box.classList.contains("show");
+
+  box.classList.toggle("show");
+  text.innerText = isOpening ? "Hide Activity" : "View Activity";
+
+  setTimeout(() => {
+    if (isOpening) {
+      box.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    } else {
+      document.getElementById("providerTop").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+  }, 100);
+}
+</script>
+
+
+{% endblock %}

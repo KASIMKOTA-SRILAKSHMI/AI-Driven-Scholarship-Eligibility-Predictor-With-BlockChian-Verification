@@ -1,0 +1,428 @@
+{% extends "base-user.html" %}
+{% load dict_extras %}
+
+{% block title %}Check Eligible Scholarships{% endblock %}
+
+{% block content %}
+
+<style>
+  .ai-card{
+  margin-top:18px;
+  padding:16px 18px;
+  border-radius:14px;
+  background:#f8fafc;
+  border:1px solid #e5e7eb;
+}
+
+/* MESSAGE BOX */
+.ai-message{
+  display:flex;
+  gap:12px;
+  padding:14px;
+  border-radius:12px;
+}
+
+.ai-message.success{
+  background:#ecfdf5;
+  border:1px solid #22c55e;
+}
+
+.ai-message.danger{
+  background:#fff1f2;
+  border:1px solid #ef4444;
+}
+
+.ai-icon{
+  font-size:22px;
+  line-height:1;
+}
+
+.ai-message h6{
+  margin:0;
+  font-weight:700;
+  font-size:15px;
+}
+
+.ai-message p{
+  margin:4px 0 0;
+  font-size:13px;
+  color:#374151;
+  line-height:1.5;
+}
+
+.ai-score-line{
+  margin-top:8px;
+  font-size:12px;
+  color:#64748b;
+}
+  .page-wrapper{
+    max-width:1200px;
+    margin:0 auto;
+  }
+
+  .sch-card{
+    background:#ffffff;
+    border-radius:18px;
+    padding:28px 32px;
+    box-shadow:0 12px 35px rgba(0,0,0,.08);
+    transition:.2s ease;
+    width:100%;
+    margin-bottom:24px;
+  }
+
+  .sch-title{
+    font-size:18px;
+    font-weight:800;
+    color:#0f172a;
+  }
+
+  .sch-meta{
+    font-size:14px;
+    color:#64748b;
+  }
+
+  .apply-btn{
+    background:#0f172a;
+    color:#ffffff;
+    border:none;
+    border-radius:999px;
+    padding:10px 22px;
+    font-weight:600;
+    font-size:14px;
+    text-decoration:none;
+  }
+
+  .apply-btn:hover{
+    background:#020617;
+    color:#ffffff;
+  }
+
+  .disabled-btn{
+    background:#94a3b8;
+    cursor:not-allowed;
+    opacity:0.7;
+  }
+
+  .eligibility-box{
+    margin-top:18px;
+    background:#f0fdf4;
+    border:1px dashed #22c55e;
+    border-radius:12px;
+    padding:14px 16px;
+    font-size:14px;
+  }
+
+  .eligibility-box.not-eligible{
+    background:#fef2f2;
+    border-color:#ef4444;
+  }
+  .ai-score{
+  margin-top:12px;
+}
+
+.ai-score-label{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:13px;
+  font-weight:600;
+  color:#374151;
+  margin-bottom:6px;
+}
+
+/* SCORE PILL */
+.score-pill{
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.score-pill.good{
+  background:#dcfce7;
+  color:#166534;
+}
+
+.score-pill.bad{
+  background:#fee2e2;
+  color:#991b1b;
+}
+
+/* PROGRESS BAR */
+.score-bar{
+  width:100%;
+  height:8px;
+  background:#e5e7eb;
+  border-radius:999px;
+  overflow:hidden;
+}
+
+.score-fill{
+  height:100%;
+  border-radius:999px;
+  transition:width .4s ease;
+}
+
+.score-fill.good{
+  background:linear-gradient(90deg,#22c55e,#16a34a);
+}
+
+.score-fill.bad{
+  background:linear-gradient(90deg,#ef4444,#dc2626);
+}
+.ai-icon{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+}
+
+.ai-icon.success{
+  
+  color:#166534;
+}
+.ai-icon{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+}
+
+.ai-icon.danger{
+
+  color:#991b1b;
+}
+/* TRUST SCORE BADGE */
+.trust-score-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 12px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+  color:#14532d;
+  background:linear-gradient(135deg,#dcfce7,#bbf7d0);
+  border:1px solid #86efac;
+  box-shadow:0 6px 16px rgba(34,197,94,.25);
+  white-space:nowrap;
+}
+
+/* ICON */
+.trust-score-badge i{
+  font-size:14px;
+}
+
+/* GREEN ICON */
+.trust-good i{
+  color:#16a34a;
+}
+
+/* YELLOW ICON */
+.trust-medium i{
+  color:#ca8a04;
+}
+
+/* RED ICON */
+.trust-bad i{
+  color:#dc2626;
+}
+
+/* TRUST SCORE BASE */
+.trust-score-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 12px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+  white-space:nowrap;
+  box-shadow:0 6px 16px rgba(0,0,0,.12);
+}
+
+/* GREEN – HIGH TRUST */
+.trust-good{
+  color:#14532d;
+  background:linear-gradient(135deg,#dcfce7,#bbf7d0);
+  border:1px solid #86efac;
+}
+
+/* YELLOW – MEDIUM TRUST */
+.trust-medium{
+  color:#78350f;
+  background:linear-gradient(135deg,#fef9c3,#fde68a);
+  border:1px solid #facc15;
+}
+
+/* RED – LOW TRUST */
+.trust-bad{
+  color:#7f1d1d;
+  background:linear-gradient(135deg,#fee2e2,#fecaca);
+  border:1px solid #f87171;
+}
+
+/* ICON */
+.trust-score-badge i{
+  font-size:14px;
+}
+
+</style>
+
+<div class="page-wrapper">
+
+  <!-- HEADER -->
+  <div class="mb-4">
+    <h4 class="fw-bold">
+      <i class="fa fa-robot text-success me-2"></i>
+      Check Eligible Scholarships
+    </h4>
+    <p class="text-muted small">
+      Gemini AI evaluates your academic profile, financial background,
+      and uploaded documents against each scholarship’s eligibility criteria.
+    </p>
+  </div>
+
+  {% for s in scholarships %}
+  <div class="sch-card">
+
+   <div class="d-flex align-items-center justify-content-between">
+  <div class="sch-title">{{ s.title }}</div>
+
+ {% with score=trust_scores|get_item:s.provider.id %}
+{% if score is not None %}
+
+  <div class="trust-score-badge
+    {% if score >= 4 %}
+      trust-good
+    {% elif score >= 2.5 %}
+      trust-medium
+    {% else %}
+      trust-bad
+    {% endif %}">
+    <i class="fa fa-shield-halved"></i>
+    {{ score|floatformat:1 }} / 5
+  </div>
+{% endif %}
+{% endwith %}
+
+
+</div>
+
+    <div class="sch-meta mt-1">
+      <i class="fa fa-building me-1"></i>
+      {{ s.provider.organization_name }}
+    </div>
+
+    <div class="d-flex gap-4 sch-meta mt-2">
+      <div>
+        <i class="fa fa-wallet me-1"></i>
+        ₹{{ s.amount }} ({{ s.get_amount_type_display }})
+      </div>
+      <div>
+        <i class="fa fa-calendar me-1"></i>
+        Deadline: {{ s.deadline|date:"d M Y" }}
+      </div>
+    </div>
+
+    <!-- ACTION ROW -->
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <span class="badge bg-success px-3 py-2">Open</span>
+
+      {% with result=eligibility_results|get_item:s.id %}
+        {% if result and result.eligible %}
+          <a href="{% url 'scholarship_detail' s.id %}"
+             class="apply-btn">
+            <i class="fa fa-eye me-1"></i>
+            View / Apply
+          </a>
+        {% else %}
+          <button class="apply-btn disabled-btn" disabled
+                  title="You are not eligible for this scholarship">
+            <i class="fa fa-lock me-1"></i>
+            Not Eligible
+          </button>
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <p class="small text-muted mt-2">
+      Evaluation generated by Gemini AI using your profile data
+    </p>
+
+    <!-- AI RESULT -->
+   {% with result=eligibility_results|get_item:s.id %}
+{% if result %}
+<div class="ai-card">
+
+  {% if result.eligible %}
+    <!-- ✅ ELIGIBLE -->
+    <div class="ai-message success">
+      <div class="ai-icon success">
+  <i class="fa fa-check-circle"></i>
+
+</div>
+      <div>
+        <h6>You are eligible for this scholarship</h6>
+        <p>
+          Based on your academic performance, family income,
+          and uploaded documents, you meet the eligibility criteria.
+        </p>
+      </div>
+    </div>
+
+  {% else %}
+    <!-- ❌ NOT ELIGIBLE -->
+    <div class="ai-message danger">
+     <div class="ai-icon danger">
+  <i class="fa fa-times-circle"></i>
+
+</div>
+
+      <div>
+        <h6>You are not eligible for this scholarship</h6>
+        <p>
+          {{ result.reason }}
+        </p>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- SCORE (OPTIONAL BUT NICE) -->
+  <div class="ai-score">
+  <div class="ai-score-label">
+    Eligibility Score
+    <span class="score-pill {% if result.eligible %}good{% else %}bad{% endif %}">
+      {{ result.score }}%
+    </span>
+  </div>
+
+  <div class="score-bar">
+    <div class="score-fill {% if result.eligible %}good{% else %}bad{% endif %}"
+         style="width: {{ result.score }}%;">
+    </div>
+  </div>
+</div>
+
+</div>
+{% endif %}
+{% endwith %}
+
+
+  </div>
+  {% empty %}
+  <div class="alert alert-warning">
+    No scholarships match your current profile.
+    Please update your academic, financial, or document details.
+  </div>
+  {% endfor %}
+
+</div>
+
+{% endblock %}

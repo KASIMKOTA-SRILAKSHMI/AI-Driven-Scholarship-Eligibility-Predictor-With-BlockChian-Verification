@@ -1,0 +1,432 @@
+{% extends "provider_base.html" %}
+{% block title %}Approved Students{% endblock %}
+
+{% block content %}
+<style>
+:root{
+  --green:#22c55e;
+  --green-dark:#16a34a;
+  --green-soft:#f0fdf4;
+  --border:#dcfce7;
+  --text:#111827;
+  --muted:#6b7280;
+}
+
+/* PAGE HEADER */
+.page-header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:22px;
+  font-weight:800;
+  color:#166534;
+  margin-bottom:18px;
+}
+
+/* CARD */
+.approved-card{
+  background:#ffffff;
+  border-radius:18px;
+  border:1px solid var(--border);
+  box-shadow:0 12px 30px rgba(0,0,0,.06);
+  padding:8px;
+}
+
+/* TABLE */
+.table-responsive{
+  overflow-x:auto;
+}
+
+.table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0 10px;
+}
+
+/* HEADER */
+.table thead th{
+  font-size:14px;
+  font-weight:800;
+  color:#166534;
+  background:#f0fdf4;
+  border:none;
+  padding:10px 12px;
+  white-space:nowrap;
+}
+
+/* ROW */
+.table tbody tr{
+  background:#ffffff;
+  border-radius:14px;
+  box-shadow:0 6px 18px rgba(0,0,0,.05);
+  overflow:hidden;
+}
+
+/* CELL */
+.table tbody td{
+  padding:14px 14px;
+  vertical-align:middle;
+  font-size:14px;
+}
+
+/* STUDENT */
+.student-name{
+  font-weight:800;
+  color:#0f172a;
+}
+
+.student-email{
+  font-size:12px;
+  color:#64748b;
+}
+
+/* AI SCORE */
+.ai-score{
+  font-size:16px;
+  font-weight:900;
+  color:#166534;
+}
+
+/* DATE */
+.approved-date{
+  font-size:13px;
+  font-weight:600;
+  color:#374151;
+}
+
+/* ACTION BUTTON */
+.view-btn{
+  background:#ffffff;
+  border:1px solid var(--green);
+  color:#166534;
+  padding:6px 18px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:800;
+  transition:.2s ease;
+  text-decoration:none;
+}
+
+.view-btn:hover{
+  background:var(--green);
+  color:#ffffff;
+  box-shadow:0 6px 18px rgba(34,197,94,.35);
+}
+
+/* EMPTY STATE */
+.empty-box{
+  background:var(--green-soft);
+  border:1px dashed var(--border);
+  border-radius:16px;
+  padding:30px;
+  text-align:center;
+  color:var(--muted);
+}
+/* AI RANK BUTTON */
+.rank-btn{
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:#ffffff;
+  padding:6px 18px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:800;
+  text-decoration:none;
+  transition:.2s ease;
+  box-shadow:0 6px 16px rgba(34,197,94,.35);
+}
+
+.rank-btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 10px 24px rgba(34,197,94,.45);
+  color:#ffffff;
+}
+/* ================= AI RANKING CARD ================= */
+.ranking-card{
+  background:#ffffff;
+  border-radius:18px;
+  padding:22px 24px;
+  border:1px solid #dcfce7;
+  box-shadow:0 12px 30px rgba(0,0,0,.06);
+}
+
+/* HEADER */
+.ranking-header h5{
+  font-weight:800;
+  color:#166534;
+  margin-bottom:4px;
+}
+
+.ranking-header p{
+  font-size:13px;
+  color:#6b7280;
+  margin-bottom:18px;
+}
+
+/* ROW */
+.ranking-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 0;
+  border-top:1px dashed #dcfce7;
+}
+
+.ranking-row:first-of-type{
+  border-top:none;
+}
+
+/* INFO */
+.ranking-info strong{
+  display:block;
+  font-size:15px;
+  color:#0f172a;
+}
+
+.ranking-info span{
+  font-size:12px;
+  color:#64748b;
+}
+
+/* ACTIONS */
+.ranking-actions{
+  display:flex;
+  gap:10px;
+}
+
+/* BUTTON BASE */
+.rank-btn{
+  padding:7px 16px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:800;
+  text-decoration:none;
+  transition:.2s ease;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+
+/* PRIMARY (Selected Students) */
+.rank-btn.primary{
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:#ffffff;
+  box-shadow:0 6px 18px rgba(34,197,94,.35);
+}
+
+.rank-btn.primary:hover{
+  transform:translateY(-1px);
+  box-shadow:0 10px 26px rgba(34,197,94,.45);
+}
+
+/* OUTLINE (Top 5 / Top 10) */
+.rank-btn.outline{
+  border:1px solid #22c55e;
+  color:#166534;
+  background:#ffffff;
+}
+
+.rank-btn.outline:hover{
+  background:#22c55e;
+  color:#ffffff;
+}
+/* ================= AI LOADING OVERLAY ================= */
+.ai-loading-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(255,255,255,0.85);
+  backdrop-filter:blur(4px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+
+.ai-loader{
+  text-align:center;
+}
+
+.ai-spinner{
+  width:64px;
+  height:64px;
+  border:6px solid #dcfce7;
+  border-top:6px solid #22c55e;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+  margin:0 auto 14px;
+}
+
+@keyframes spin{
+  to{ transform:rotate(360deg); }
+}
+
+.ai-loader-text{
+  font-size:14px;
+  font-weight:700;
+  color:#166534;
+}
+
+</style>
+<!-- AI LOADING OVERLAY -->
+<div class="ai-loading-overlay" id="aiLoader" style="display:none;">
+  <div class="ai-loader">
+    <div class="ai-spinner"></div>
+    <div class="ai-loader-text">
+      AI is analyzing candidates…
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="page-header">
+  <i class="fa fa-user-check"></i>
+  Approved Students
+</div>
+{% if scholarships %}
+<div class="ranking-card mb-4">
+
+  <div class="ranking-header">
+    <div>
+      <h5>
+        <i class="fa fa-brain me-2"></i>
+        AI Ranking & Selection
+      </h5>
+      <p>
+        Automatically ranked approved students based on academic and financial merit
+      </p>
+    </div>
+  </div>
+
+  {% for scholarship in scholarships %}
+  <div class="ranking-row">
+
+    <!-- Scholarship Info -->
+    <div class="ranking-info">
+      <strong>{{ scholarship.title }}</strong>
+      <span>
+        Slots Available: {{ scholarship.total_slots }}
+      </span>
+    </div>
+
+    <!-- Actions -->
+    <div class="ranking-actions">
+    <a href="{% url 'provider_ai_ranking' scholarship.id %}?mode=final"
+   class="rank-btn primary ai-trigger">
+
+   
+  <i class="fa fa-trophy me-1"></i>
+  Selected Candidates
+  <i class="fa fa-up-right-from-square ms-2"></i>
+</a>
+    </div>
+
+  </div>
+  {% endfor %}
+
+</div>
+{% endif %}
+
+
+
+<!-- TABLE CARD -->
+<div class="approved-card">
+
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Scholarship</th>
+          <th>AI Score</th>
+          <th>Approved On</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for app in applications %}
+        <tr>
+
+          <!-- STUDENT -->
+          <td>
+            <div class="student-name">
+              {{ app.student.full_name }}
+            </div>
+            <div class="student-email">
+              {{ app.student.email }}
+            </div>
+          </td>
+
+          <!-- SCHOLARSHIP -->
+          <td>
+            <strong>{{ app.scholarship.title }}</strong><br>
+            <small class="text-muted">
+              Code: {{ app.scholarship.scholarship_code }}
+            </small>
+          </td>
+
+          <!-- AI -->
+          <td>
+            <span class="ai-score">
+              {{ app.ai_score }}%
+            </span>
+          </td>
+
+          <!-- DATE -->
+          <td>
+            <span class="approved-date">
+              {{ app.updated_at|date:"d M Y" }}
+            </span>
+          </td>
+
+         <td class="text-end d-flex justify-content-end gap-2">
+
+  <!-- View Application -->
+  <a href="{% url 'provider_application_detail' app.id %}"
+     class="view-btn">
+    <i class="fa fa-eye me-1"></i>
+    View
+  </a>
+
+  <!-- AI Ranking -->
+  <a href="{% url 'provider_ai_single_student_rank' app.id %}"
+   class="rank-btn ai-trigger">
+  <i class="fa fa-brain me-1"></i>
+  Rank
+</a>
+
+
+</td>
+
+
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5">
+            <div class="empty-box">
+              <i class="fa fa-info-circle mb-2"></i><br>
+              No approved students yet.
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+
+    </table>
+  
+
+
+  </div>
+</div>
+
+<script>
+  // Show AI loader when clicking "Selected Candidates"
+  document.querySelectorAll(".ai-trigger").forEach(btn => {
+    btn.addEventListener("click", function () {
+      document.getElementById("aiLoader").style.display = "flex";
+    });
+  });
+</script>
+
+
+{% endblock %}

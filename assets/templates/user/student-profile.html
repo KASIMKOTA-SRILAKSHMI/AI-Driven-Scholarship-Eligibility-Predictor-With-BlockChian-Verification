@@ -1,0 +1,304 @@
+{% extends "base-user.html" %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<style>
+  :root{
+  --green:#22c55e;
+  --green-dark:#16a34a;
+  --border:#e5e7eb;
+  --muted:#6b7280;
+  --text:#111827;
+}
+  .profile-card {
+  background:#fff;
+  border-radius:16px;
+  padding:28px;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+  .profile-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 6px;
+  }
+
+  .profile-sub {
+    color: #64748b;
+    margin-bottom: 24px;
+  }
+
+  .profile-label {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 4px;
+  }
+
+  .profile-value {
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .edit-btn {
+    background: #22c55e;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 600;
+  }
+
+  .edit-btn:hover {
+    background: #16a34a;
+  }
+
+  .save-btn {
+    background: linear-gradient(135deg,var(--green),var(--green-dark));
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 600;
+  }
+
+  .cancel-btn {
+    background: #e5e7eb;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    color: #0f172a;
+    font-weight: 600;
+  }
+
+  .form-control {
+    border-radius: 10px;
+  }
+  @media (max-width: 576px) {
+  .profile-title {
+    font-size: 20px;
+  }
+}
+.btn{
+  padding:12px 22px;
+  border-radius:999px;
+  font-weight:700;
+  font-size:14px;
+}
+
+.btn-success{
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  border:none;
+  color:#fff;
+}
+
+.btn-success:hover{
+  transform:translateY(-1px);
+  box-shadow:0 8px 20px rgba(34,197,94,.3);
+}
+</style>
+
+<div class="profile-card">
+
+ <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+  <!-- LEFT: Avatar + Title -->
+  <div class="d-flex align-items-center gap-3">
+
+    <!-- Profile Photo -->
+    {% if student.profile_image %}
+      <img src="{{ student.profile_image.url }}"
+           class="rounded-circle border"
+           width="90"
+           height="90"
+           style="object-fit:cover;">
+    {% else %}
+      <img src="{% static 'img/default-user.png' %}"
+           class="rounded-circle border"
+           width="90"
+           height="90">
+    {% endif %}
+
+    <!-- Title -->
+    <div>
+      <div class="profile-title"> My Profile</div>
+      <div class="profile-sub">View and manage your personal details</div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: Edit Button -->
+  <button class="edit-btn" onclick="enableEdit()">
+    <i class="fa fa-pen-to-square me-2"></i> Edit Profile
+  </button>
+
+</div>
+
+
+  <!-- PROFILE VIEW -->
+  <div id="profileView">
+    <div class="row g-4">
+
+      <div class="col-md-6">
+        <div class="profile-label">Full Name</div>
+        <div class="profile-value">{{ student.full_name }}</div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="profile-label">Email</div>
+        <div class="profile-value">{{ student.email }}</div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="profile-label">Mobile</div>
+        <div class="profile-value">{{ student.mobile }}</div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="profile-label">Student ID</div>
+        <div class="profile-value">{{ student.student_id }}</div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="profile-label">Qualification</div>
+        <div class="profile-value">{{ student.qualification }}</div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="profile-label">College Name</div>
+        <div class="profile-value">{{ student.college_name }}</div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="profile-label">Annual Income</div>
+        <div class="profile-value">₹ {{ student.annual_income }}</div>
+      </div>
+     
+
+      <div class="col-md-6">
+        <div class="profile-label">Account Status</div>
+        <span class="badge 
+          {% if student.status == 'approved' %}
+            bg-success
+          {% elif student.status == 'pending' %}
+            bg-warning text-dark
+          {% else %}
+            bg-secondary
+          {% endif %}
+        ">
+          {{ student.status|title }}
+        </span>
+      </div>
+
+    </div>
+  </div>
+<!-- PROFILE EDIT -->
+<form id="profileEdit"
+      method="post"
+      enctype="multipart/form-data"
+      style="display:none;">
+
+  {% csrf_token %}
+
+  <div class="row g-4">
+
+    <!-- Full Name -->
+    <div class="col-md-6">
+      <label class="profile-label">Full Name</label>
+      <input type="text"
+             name="full_name"
+             class="form-control"
+             value="{{ student.full_name }}">
+    </div>
+
+    <!-- Mobile -->
+    <div class="col-md-6">
+      <label class="profile-label">Mobile</label>
+      <input type="text"
+             name="mobile"
+             class="form-control"
+             value="{{ student.mobile }}">
+    </div>
+
+    <!-- Qualification -->
+    <div class="col-md-6">
+      <label class="profile-label">Qualification</label>
+      <input type="text"
+             name="qualification"
+             class="form-control"
+             value="{{ student.qualification }}">
+    </div>
+
+    <!-- College -->
+    <div class="col-md-6">
+      <label class="profile-label">College Name</label>
+      <input type="text"
+             name="college_name"
+             class="form-control"
+             value="{{ student.college_name }}">
+    </div>
+
+    <!-- Annual Income -->
+    <div class="col-md-6">
+      <label class="profile-label">Annual Income</label>
+      <input type="number"
+             name="annual_income"
+             class="form-control"
+             value="{{ student.annual_income }}">
+    </div>
+
+    <!-- Change Profile Photo -->
+    <div class="col-md-6">
+      <label class="profile-label">Change Profile Photo</label>
+
+      {% if student.profile_image %}
+        <div class="text-muted small mb-2">
+          Current file:
+          <strong>{{ student.profile_image.name|cut:"students/profile_images/" }}</strong>
+        </div>
+      {% endif %}
+
+      <input type="file"
+             name="profile_image"
+             class="form-control"
+             accept="image/*">
+
+      <small class="text-muted">
+        Leave empty to keep current photo
+      </small>
+    </div>
+
+  </div>
+
+  <!-- ACTION BUTTONS -->
+  <div class="mt-4 d-flex justify-content-end gap-3">
+    <button type="submit" class="save-btn">
+      <i class="fa fa-floppy-disk me-2"></i> Save Changes
+    </button>
+
+    <button type="button"
+            class="cancel-btn"
+            onclick="cancelEdit()">
+      Cancel
+    </button>
+  </div>
+
+</form>
+
+</div>
+
+<script>
+  function enableEdit() {
+    document.getElementById("profileView").style.display = "none";
+    document.getElementById("profileEdit").style.display = "block";
+  }
+
+  function cancelEdit() {
+    document.getElementById("profileEdit").style.display = "none";
+    document.getElementById("profileView").style.display = "block";
+  }
+</script>
+
+{% endblock %}

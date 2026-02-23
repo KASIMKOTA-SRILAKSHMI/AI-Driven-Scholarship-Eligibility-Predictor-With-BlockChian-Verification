@@ -1,0 +1,319 @@
+{% extends "admin_base.html" %}
+{% load static %}
+
+{% block title %}Provider Details{% endblock %}
+
+{% block content %}
+
+<style>
+:root{
+  --green:#22c55e;
+  --green-dark:#16a34a;
+  --red:#ef4444;
+  --dark:#0f172a;
+  --muted:#64748b;
+  --card-bg:#ffffff;
+}
+
+/* PAGE HEADER */
+.page-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:24px;
+}
+.page-header h3{
+  font-weight:800;
+  color:var(--dark);
+}
+.page-sub{
+  color:var(--muted);
+  font-size:14px;
+}
+
+/* CARD */
+.info-card{
+  background:var(--card-bg);
+  border-radius:14px;
+  padding:22px;
+  box-shadow:0 10px 30px rgba(15,23,42,.08);
+  margin-bottom:22px;
+}
+
+/* SECTION TITLE */
+.section-title{
+  font-weight:700;
+  margin-bottom:14px;
+  color:var(--dark);
+  border-left:4px solid var(--green);
+  padding-left:10px;
+}
+
+/* LABEL + VALUE */
+.info-label{
+  font-size:12px;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.05em;
+}
+.info-value{
+  font-weight:600;
+  color:var(--dark);
+  margin-top:2px;
+}
+
+/* DOC BUTTON */
+.doc-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:600;
+  border:1px solid #c7d2fe;
+  background:#eef2ff;
+  color:#3730a3;
+  text-decoration:none;
+}
+.doc-btn:hover{
+  background:#e0e7ff;
+}
+
+/* ACTION BUTTONS */
+.action-bar{
+  display:flex;
+  gap:14px;
+  margin-top:10px;
+}
+.btn-approve{
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:#fff;
+  border:none;
+  padding:10px 22px;
+  border-radius:999px;
+  font-weight:700;
+}
+.btn-reject{
+  background:linear-gradient(135deg,#ef4444,#dc2626);
+  color:#fff;
+  border:none;
+  padding:10px 22px;
+  border-radius:999px;
+  font-weight:700;
+}
+
+/* IMAGE */
+.logo-preview{
+  max-height:120px;
+  border-radius:12px;
+  border:1px solid #e5e7eb;
+  padding:6px;
+  background:#fff;
+}
+/* VERIFICATION BADGE */
+.verify-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 16px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+}
+
+.verify-verified{
+  background:rgba(34,197,94,.15);
+  color:#166534;
+}
+
+.verify-suspicious{
+  background:#fef3c7;
+  color:#92400e;
+}
+
+.verify-pending{
+  background:#e5e7eb;
+  color:#475569;
+}
+
+/* SUSPICIOUS REASON BOX */
+.alert-suspicious{
+  background:#fffbeb;
+  padding:14px 18px;
+  border-radius:12px;
+  margin-top:16px;
+}
+
+.alert-suspicious h6{
+  font-weight:700;
+  margin-bottom:6px;
+  color:#92400e;
+}
+
+</style>
+
+<div class="container-fluid">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+
+  <h3 class="d-flex align-items-center gap-3">
+    <i class="fa fa-building text-success"></i>
+    {{ provider.organization_name }}
+
+    {% if provider.verification_status == "verified" %}
+      <span class="verify-badge verify-verified">
+        <i class="fa fa-check-circle"></i> Verified
+      </span>
+    {% elif provider.verification_status == "suspicious" %}
+      <span class="verify-badge verify-suspicious">
+        <i class="fa fa-exclamation-triangle"></i> Suspicious
+      </span>
+    {% else %}
+      <span class="verify-badge verify-pending">
+        <i class="fa fa-clock"></i> Pending
+      </span>
+    {% endif %}
+  </h3>
+
+  <div class="page-sub">Provider Verification & Documents</div>
+</div>
+
+
+    <a href="{% url 'admin_pending_scholarship_providers' %}"
+       class="btn btn-outline-secondary rounded-pill">
+      <i class="fa fa-arrow-left me-1"></i> Back
+    </a>
+  </div>
+
+  <!-- BASIC INFO -->
+  <div class="info-card">
+    <div class="section-title">Basic Information</div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="info-label">Provider Type</div>
+        <div class="info-value">{{ provider.provider_type }}</div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="info-label">Email</div>
+        <div class="info-value">{{ provider.email }}</div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="info-label">Phone</div>
+        <div class="info-value">{{ provider.phone }}</div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="info-label">Address</div>
+        <div class="info-value">{{ provider.address }}</div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="info-label">Username</div>
+        <div class="info-value">@{{ provider.username }}</div>
+      </div>
+
+      <div class="col-md-3">
+        <div class="info-label">Registered On</div>
+        <div class="info-value">
+          {{ provider.created_at|date:"d M Y, h:i A" }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IDENTITY -->
+  <div class="info-card">
+    <div class="section-title">Identity & Verification</div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="info-label">Aadhaar Number</div>
+        <div class="info-value">{{ provider.aadhaar_number }}</div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="info-label">PAN Number</div>
+        <div class="info-value">{{ provider.pan_number }}</div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="info-label">OTP Status</div>
+        <div class="info-value">{{ provider.otp_status|title }}</div>
+      </div>
+    </div>
+  </div>
+{% if provider.verification_status == "suspicious" %}
+<div class="info-card">
+  <div class="alert-suspicious">
+    <h6>
+      <i class="fa fa-exclamation-triangle me-1"></i>
+      Suspicious Identity Detected
+    </h6>
+    <p class="mb-0">
+      {{ provider.verification_reason }}
+    </p>
+  </div>
+</div>
+{% endif %}
+
+  <!-- DOCUMENTS -->
+  <div class="info-card">
+    <div class="section-title">Uploaded Proofs</div>
+
+    <div class="row g-4 align-items-center">
+      <div class="col-md-4">
+        <div class="info-label">Government ID Proof</div>
+        <a href="{{ provider.govt_id_proof.url }}"
+           target="_blank"
+           class="doc-btn mt-1">
+          <i class="fa fa-file"></i> View Document
+        </a>
+      </div>
+
+      <div class="col-md-4">
+        <div class="info-label">Organization Proof</div>
+        <a href="{{ provider.organization_proof.url }}"
+           target="_blank"
+           class="doc-btn mt-1">
+          <i class="fa fa-file"></i> View Document
+        </a>
+      </div>
+
+      {% if provider.provider_image %}
+      <div class="col-md-4">
+        <div class="info-label">Organization Logo</div>
+        <img src="{{ provider.provider_image.url }}"
+             class="logo-preview mt-1">
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="action-bar">
+   {% if provider.verification_status == "suspicious" %}
+  <span class="text-muted fst-italic">
+    Approval disabled due to suspicious identity
+  </span>
+{% else %}
+  <a href="{% url 'approve_scholarship_provider' provider.id %}"
+     class="btn-approve">
+    <i class="fa fa-check me-1"></i> Approve Provider
+  </a>
+{% endif %}
+
+
+    <a href="{% url 'reject_scholarship_provider' provider.id %}"
+       class="btn-reject">
+      <i class="fa fa-times me-1"></i> Reject Provider
+    </a>
+  </div>
+
+</div>
+{% endblock %}

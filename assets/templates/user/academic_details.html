@@ -1,0 +1,313 @@
+{% extends "base-user.html" %}
+{% block title %}Academic Details{% endblock %}
+
+{% block content %}
+
+<style>
+  :root{
+    --green:#22c55e;
+    --green-dark:#16a34a;
+    --green-soft:#f0fdf4;
+    --border:#dcfce7;
+    --muted:#6b7280;
+    --text:#111827;
+  }
+
+  .academic-card{
+    background:linear-gradient(180deg,#ffffff 0%, var(--green-soft) 100%);
+    border-radius:16px;
+    padding:28px;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+    border:1px solid var(--border);
+    max-width:900px;
+    margin:auto;
+  }
+
+  .academic-title{
+    font-size:22px;
+    font-weight:700;
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:6px;
+  }
+
+  .academic-title i{
+    color:var(--green);
+  }
+
+  .academic-sub{
+    color:var(--muted);
+    margin-bottom:24px;
+    font-size:14px;
+  }
+
+  .label{
+    font-size:13px;
+    color:#166534;
+    font-weight:600;
+    margin-bottom:4px;
+  }
+
+  .value{
+    font-size:15px;
+    font-weight:700;
+    color:var(--text);
+  }
+
+  .form-label{
+    font-size:13px;
+    color:#166534;
+    font-weight:600;
+    margin-bottom:4px;
+  }
+
+  .input-group-text{
+    background:#f9fafb;
+    border:1px solid var(--border);
+    color:#374151;
+  }
+
+  .form-control{
+    border-radius:10px;
+    border:1px solid var(--border);
+    padding:11px 12px;
+  }
+
+  .form-control:focus{
+    border-color:var(--green);
+    box-shadow:0 0 0 4px rgba(34,197,94,.15);
+  }
+
+  .action-btn{
+    border:none;
+    padding:12px 26px;
+    border-radius:999px;
+    font-weight:700;
+    color:#ffffff;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    text-decoration:none;
+  }
+
+  .edit-btn{
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    box-shadow:0 8px 20px rgba(34,197,94,.25);
+  }
+
+  .edit-btn:hover{
+    transform:translateY(-1px);
+    box-shadow:0 12px 28px rgba(34,197,94,.35);
+    color:#ffffff;
+  }
+
+  .save-btn{
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+  }
+
+  .save-btn:hover{
+    transform:translateY(-1px);
+    box-shadow:0 8px 20px rgba(34,197,94,.35);
+  }
+
+  @media(max-width:576px){
+    .academic-title{ font-size:20px; }
+  }
+</style>
+
+<div class="academic-card">
+
+  <!-- HEADER -->
+  <div class="academic-title">
+    <i class="fa fa-book-open"></i>
+    Academic Details
+  </div>
+  <div class="academic-sub">
+    Provide your academic background for AI eligibility analysis
+  </div>
+
+  {# ================= READ-ONLY VIEW ================= #}
+  {% if record and not edit_mode %}
+  <div class="row g-3">
+
+    <div class="col-md-6">
+      <div class="label">10th Board</div>
+      <div class="value">{{ record.tenth_board }}</div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="label">10th Percentage</div>
+      <div class="value">{{ record.tenth_percentage }}%</div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="label">12th Board</div>
+      <div class="value">{{ record.twelfth_board }}</div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="label">12th Percentage</div>
+      <div class="value">{{ record.twelfth_percentage }}%</div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="label">Course</div>
+      <div class="value">{{ record.course }}</div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="label">Branch</div>
+      <div class="value">{{ record.branch }}</div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="label">Year of Study</div>
+      <div class="value">{{ record.year_of_study }}</div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="label">Current CGPA</div>
+      <div class="value">{{ record.current_cgpa }}</div>
+    </div>
+
+  </div>
+
+  <!-- EDIT BUTTON -->
+  <div class="mt-4 d-flex justify-content-end">
+    <a href="?edit=1" class="action-btn edit-btn">
+      <i class="fa fa-pen-to-square"></i>
+      Edit Details
+    </a>
+  </div>
+  {% endif %}
+
+  {# ================= EDIT / CREATE FORM ================= #}
+  {% if not record or edit_mode %}
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="row g-3">
+
+      <!-- 10th Board -->
+      <div class="col-md-6">
+        <label class="form-label">10th Board</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa fa-school"></i></span>
+          <input class="form-control"
+                 name="tenth_board"
+                 placeholder="10th Board"
+                 value="{{ record.tenth_board|default_if_none:'' }}">
+        </div>
+      </div>
+
+      <!-- 10th Percentage -->
+      <div class="col-md-6">
+        <label class="form-label">10th Percentage</label>
+        <div class="input-group">
+          <span class="input-group-text">%</span>
+          <input class="form-control"
+                 name="tenth_percentage"
+                 placeholder="10th Percentage"
+                 value="{{ record.tenth_percentage|default_if_none:'' }}">
+        </div>
+      </div>
+
+      <!-- 12th Board -->
+      <div class="col-md-6">
+        <label class="form-label">12th Board</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa fa-school"></i></span>
+          <input class="form-control"
+                 name="twelfth_board"
+                 placeholder="12th Board"
+                 value="{{ record.twelfth_board|default_if_none:'' }}">
+        </div>
+      </div>
+
+      <!-- 12th Percentage -->
+      <div class="col-md-6">
+        <label class="form-label">12th Percentage</label>
+        <div class="input-group">
+          <span class="input-group-text">%</span>
+          <input class="form-control"
+                 name="twelfth_percentage"
+                 placeholder="12th Percentage"
+                 value="{{ record.twelfth_percentage|default_if_none:'' }}">
+        </div>
+      </div>
+
+      <!-- Course -->
+      <div class="col-md-6">
+        <label class="form-label">Course</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa fa-graduation-cap"></i></span>
+          <input class="form-control"
+                 name="course"
+                 placeholder="Course"
+                 value="{{ record.course|default_if_none:'' }}">
+        </div>
+      </div>
+
+      <!-- Branch -->
+      <div class="col-md-6">
+        <label class="form-label">Branch</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa fa-code-branch"></i></span>
+          <input class="form-control"
+                 name="branch"
+                 placeholder="Branch"
+                 value="{{ record.branch|default_if_none:'' }}">
+        </div>
+      </div>
+
+      <!-- Year of Study -->
+      <div class="col-md-6">
+        <label class="form-label">Year of Study</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa fa-calendar"></i></span>
+          <input class="form-control"
+                 name="year_of_study"
+                 placeholder="Year of Study"
+                 value="{{ record.year_of_study|default_if_none:'' }}">
+        </div>
+      </div>
+
+      <!-- Current CGPA -->
+      <div class="col-md-6">
+        <label class="form-label">Current CGPA</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="fa fa-chart-line"></i></span>
+          <input class="form-control"
+                 name="current_cgpa"
+                 placeholder="Current CGPA"
+                 value="{{ record.current_cgpa|default_if_none:'' }}">
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="mt-4 d-flex justify-content-end gap-3">
+
+      {% if edit_mode %}
+      <a href="{% url 'student_academic_details' %}"
+         class="action-btn edit-btn">
+        Cancel
+      </a>
+      {% endif %}
+
+      <button type="submit" class="action-btn save-btn">
+        <i class="fa fa-floppy-disk"></i>
+        Save & Continue
+      </button>
+
+    </div>
+
+  </form>
+  {% endif %}
+
+</div>
+
+{% endblock %}

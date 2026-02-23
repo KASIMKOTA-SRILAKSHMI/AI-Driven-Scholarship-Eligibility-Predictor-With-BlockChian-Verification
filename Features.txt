@@ -1,0 +1,49 @@
+1. AI-Based Student Scholarship Eligibility & Application System :
+
+- Student registration and profile creation
+- Upload of academic, financial details, and documents
+- Documents securely stored on blockchain
+- AI analyzes student data for eligibility
+- Eligible scholarships are automatically recommended
+- Students can apply only for eligible scholarships
+
+2. Scholarship Provider Application Review System :
+
+- Provider login and dashboard access
+- View student applications and details
+- View AI-generated eligibility score
+- Verify documents using blockchain records
+- Approve or reject applications
+
+3. AI-Based Scholarship Ranking & Selection System :
+
+- AI evaluates eligible student applications
+- Ranking based on low income and high academic performance
+- Priority scores assigned to candidates
+- Selection based on available scholarship slots
+- Scholarships awarded to top-ranked students
+
+4. Provider Feedback & Trust Score System :
+
+- Awarded students submit provider feedback
+- Feedback used to calculate trust score
+- Trust score reflects provider reliability
+- Trust score visible to students
+- Helps students choose trusted providers
+
+5. Admin Management & Provider Verification System :
+
+- Admin manages all students and providers
+- Aadhaar and PAN verified during provider registration
+- Duplicate details marked as suspicious
+- Suspicious providers cannot be approved
+- Admin can approve, reject, hold, or block providers
+
+6. Admin Audit Logs & Monitoring System :
+
+- Maintains audit logs for all activities
+- Records date and time of scholarship awards
+- Tracks provider, student, and scholarship details
+- Admin can view application records
+- Ensures transparency and system monitoring
+

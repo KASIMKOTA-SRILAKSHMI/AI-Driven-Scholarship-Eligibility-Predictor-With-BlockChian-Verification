@@ -1,0 +1,372 @@
+{% extends "provider_base.html" %}
+{% block title %}Applications{% endblock %}
+
+{% block content %}
+
+<style>
+/* PAGE HEADER */
+.page-header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:20px;
+  font-weight:800;
+  color:#166534;
+  margin-bottom:18px;
+}
+
+/* TABLE WRAPPER (NOT CARD) */
+.table-wrapper{
+  background:#ffffff;
+  border-radius:14px;
+  border:1px solid #e5e7eb;
+  overflow:hidden;
+}
+
+/* TABLE */
+.app-table{
+  width:100%;
+  margin:0;
+}
+
+.app-table thead th{
+  background:#f0fdf4;
+  color:#166534;
+  font-size:12px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  padding:14px;
+}
+
+.app-table td{
+  padding:16px 14px;
+  font-size:14px;
+  vertical-align:middle;
+}
+
+/* STUDENT */
+.student-name{
+  font-weight:700;
+  color:#0f172a;
+}
+
+.student-email{
+  font-size:12px;
+  color:#64748b;
+}
+
+/* AI */
+.ai-score{
+  font-weight:900;
+  font-size:16px;
+  color:#166534;
+}
+
+.ai-verdict{
+  font-size:12px;
+  font-weight:700;
+  color:#065f46;
+}
+td.text-end{
+  padding-right:58px;   /* default ~12px → smaller */
+}
+
+/* STATUS */
+.status-badge{
+  background:#fef9c3;
+  color:#854d0e;
+  font-size:12px;
+  font-weight:700;
+  padding:6px 14px;
+  border-radius:999px;
+  display:inline-block;
+}
+
+/* ACTION */
+.review-btn{
+  border:1px solid #22c55e;
+  color:#166534;
+  background:#ffffff;
+  padding:6px 16px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:700;
+  transition:.2s;
+}
+
+.review-btn:hover{
+  background:#22c55e;
+  color:#ffffff;
+}
+.verify-btn{
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:#ffffff;
+  padding:6px 16px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:800;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+
+.verify-btn:hover{
+  box-shadow:0 8px 22px rgba(34,197,94,.35);
+  transform:translateY(-1px);
+  color:#ffffff;
+}
+/* COLUMN WIDTHS */
+.app-table th:nth-child(1), .table td:nth-child(1){ min-width:140px; }
+.app-table th:nth-child(2), .table td:nth-child(2){ min-width:190px; }
+.app-table th:nth-child(3), .table td:nth-child(3){ min-width:130px; }
+.app-table th:nth-child(4), .table td:nth-child(4){ min-width:60px; }
+.app-table th:nth-child(5), .table td:nth-child(5){ min-width:80px; }
+.app-table th:last-child,
+.app-table td:last-child{
+  padding-left:100px;   /* adjust: 10–30px */
+}
+.app-table th:nth-child(4),
+.app-table td:nth-child(4){
+  padding-left:39px;   /* adjust: 10–30px */
+}
+.status-approved{
+  background:#dcfce7;
+  color:#166534;
+}
+
+.status-rejected{
+  background:#fee2e2;
+  color:#b91c1c;
+}
+
+.status-pending{
+  background:#fef9c3;
+  color:#854d0e;
+}
+.status-badge{
+  font-size:12px;
+  font-weight:800;
+  padding:6px 14px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+
+/* APPROVED */
+.status-approved{
+  background:#dcfce7;
+  color:#166534;
+}
+
+/* REJECTED */
+.status-rejected{
+  background:#fee2e2;
+  color:#991b1b;
+}
+
+/* PENDING */
+.status-pending{
+  background:#fef9c3;
+  color:#854d0e;
+}
+
+/* 🏆 AWARDED (SPECIAL) */
+.status-awarded{
+  background:linear-gradient(
+    135deg,
+    #facc15,
+    #fde68a,
+    #facc15
+  );
+  color:#7c2d12;
+  box-shadow:0 0 0 rgba(250,204,21,.6);
+  animation:awardGlow 2s infinite;
+}
+
+/* ✨ Sparkle Icon */
+.sparkle-icon{
+  animation:sparkle 1.5s infinite ease-in-out;
+}
+
+/* Glow Animation */
+@keyframes awardGlow{
+  0%{
+    box-shadow:0 0 0 rgba(250,204,21,.4);
+  }
+  50%{
+    box-shadow:0 0 12px rgba(250,204,21,.8);
+  }
+  100%{
+    box-shadow:0 0 0 rgba(250,204,21,.4);
+  }
+}
+
+/* Icon sparkle */
+@keyframes sparkle{
+  0%{ transform:scale(1); }
+  50%{ transform:scale(1.15) rotate(5deg); }
+  100%{ transform:scale(1); }
+}
+.awarded-view{
+  background:linear-gradient(135deg,#facc15,#f59e0b);
+  color:#78350f;
+  border:1px solid #fbbf24;
+  padding:7px 20px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:900;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  box-shadow:
+    0 6px 18px rgba(245,158,11,.35),
+    inset 0 1px 0 rgba(255,255,255,.35);
+  transition:all .25s ease;
+  text-decoration:none;
+}
+
+.awarded-view i{
+  color:#92400e;
+}
+
+/* ✨ Hover – Golden Shine */
+.awarded-view:hover{
+  background:linear-gradient(135deg,#fde68a,#f59e0b);
+  color:#7c2d12;
+  box-shadow:
+    0 10px 28px rgba(245,158,11,.45),
+    inset 0 1px 0 rgba(255,255,255,.5);
+  transform:translateY(-1px);
+}
+
+/* 🔒 Disabled Feel (Optional) */
+.awarded-view.disabled{
+  pointer-events:none;
+  opacity:.9;
+}
+
+
+</style>
+
+<!-- HEADER -->
+<div class="page-header">
+  <i class="fa fa-users"></i>
+  Student Applications
+</div>
+
+<!-- TABLE -->
+<div class="table-wrapper">
+
+<table class="app-table">
+  <thead>
+    <tr>
+      <th>Student</th>
+      <th>Scholarship Code</th>
+      <th>AI Evaluation</th>
+      <th>Status</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {% for app in applications %}
+    <tr>
+
+      <!-- STUDENT -->
+      <td>
+        <div class="student-name">{{ app.student.full_name }}</div>
+        <div class="student-email">{{ app.student.email }}</div>
+      </td>
+
+      <!-- SCHOLARSHIP -->
+      <td>
+        <strong>{{ app.scholarship.scholarship_code }}</strong><br>
+        <small class="text-muted">
+          Docs: {{ app.scholarship.documents_required|truncatechars:20 }}
+        </small>
+      </td>
+
+      <!-- AI -->
+      <td>
+        <div class="ai-score">{{ app.ai_score }}%</div>
+        <div class="ai-verdict">{{ app.ai_verdict }}</div>
+      </td>
+
+      <!-- STATUS -->
+   <td>
+  {% if app.status == "awarded" %}
+    <span class="status-badge status-awarded">
+      <i class="fa fa-trophy sparkle-icon me-1"></i>
+      Awarded
+    </span>
+
+  {% elif app.status == "approved" and app.awarded_count >= app.scholarship.total_slots %}
+    <span class="status-badge status-rejected">
+      <i class="fa fa-xmark-circle me-1"></i>
+      Not Selected
+    </span>
+
+  {% elif app.status == "approved" %}
+    <span class="status-badge status-approved">
+      <i class="fa fa-check-circle me-1"></i>
+      Approved
+    </span>
+
+  {% elif app.status == "rejected" %}
+    <span class="status-badge status-rejected">
+      <i class="fa fa-xmark-circle me-1"></i>
+      Rejected
+    </span>
+
+  {% else %}
+    <span class="status-badge status-pending">
+      <i class="fa fa-clock me-1"></i>
+      Pending Review
+    </span>
+  {% endif %}
+</td>
+
+      <!-- ACTION -->
+     <!-- ACTION -->
+<td class="text-end">
+
+  {% if app.status == "pending" or app.status == "approved" or app.status == "rejected" %}
+    <a href="{% url 'provider_application_detail' app.id %}"
+       class="review-btn">
+      <i class="fa fa-eye me-1"></i>
+      Review
+    </a>
+
+  {% else %}
+    <!-- rejected OR awarded -->
+    <a href="{% url 'provider_application_detail' app.id %}"
+   class="awarded-view">
+  <i class="fa fa-file-circle-check"></i>
+  View
+</a>
+
+  {% endif %}
+
+</td>
+
+
+  
+</td>
+
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="5" class="text-center text-muted py-4">
+        No applications received yet.
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+</div>
+
+{% endblock %}

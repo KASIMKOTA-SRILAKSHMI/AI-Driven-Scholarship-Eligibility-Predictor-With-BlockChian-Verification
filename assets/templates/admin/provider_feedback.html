@@ -1,0 +1,196 @@
+{% extends "admin_base.html" %}
+{% block content %}
+
+<style>
+:root{
+  --green:#22c55e;
+  --green-soft:#dcfce7;
+  --green-dark:#16a34a;
+  --text:#0f172a;
+  --muted:#64748b;
+  --card:#ffffff;
+  --border:#e5e7eb;
+}
+
+/* Page title */
+.page-title{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:700;
+  color:var(--text);
+  margin-bottom:22px;
+}
+
+/* Card */
+.feedback-card{
+  background:var(--card);
+  border-radius:16px;
+  border:1px solid var(--border);
+  box-shadow:0 8px 24px rgba(15,23,42,.05);
+  overflow:hidden;
+}
+
+/* Table */
+.feedback-table{
+  margin:0;
+}
+.feedback-table thead{
+  background:#f0fdf4;
+  border-bottom:1px solid var(--border);
+}
+.feedback-table th{
+  font-weight:700;
+  font-size:15px;
+  padding:14px;
+  color:var(--text);
+  white-space:nowrap;
+   background: #e6fdebff;
+}
+.feedback-table td{
+  padding:14px;
+  vertical-align:middle;
+  font-size:14px;
+  color:var(--text);
+}
+
+/* Hover */
+.feedback-table tbody tr:hover{
+  background:#f8fafc;
+}
+
+/* Header icons */
+.feedback-table thead th i{
+  color:var(--green-dark);
+  margin-right:6px;
+  font-size:13px;
+}
+
+/* Rating */
+.rating{
+  font-weight:600;
+  color:#f59e0b;
+}
+
+/* Sentiment badge */
+.badge-sentiment{
+  padding:5px 12px;
+  border-radius:999px;
+  font-weight:600;
+  font-size:12px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.badge-positive{
+  background:#dcfce7;
+  color:#166534;
+}
+.badge-negative{
+  background:#fee2e2;
+  color:#991b1b;
+}
+.badge-neutral{
+  background:#fef9c3;
+  color:#92400e;
+}
+
+/* Provider name */
+.provider-name{
+  font-weight:600;
+  color:var(--text);
+}
+
+/* Feedback text */
+.feedback-msg{
+  color:#374151;
+  max-width:420px;
+  line-height:1.4;
+}
+
+/* Date */
+.feedback-date{
+  font-size:13px;
+  color:var(--muted);
+}
+
+/* Empty state */
+.empty-state{
+  text-align:center;
+  padding:48px;
+  color:var(--muted);
+}
+.empty-state i{
+  color:var(--green);
+}
+</style>
+
+<!-- ===== PAGE TITLE ===== -->
+<h3 class="page-title">
+  <i class="fa fa-building text-success"></i>
+  Scholarship Provider Feedback
+</h3>
+
+<!-- ===== FEEDBACK CARD ===== -->
+<div class="feedback-card">
+  <table class="table feedback-table align-middle">
+    <thead>
+      <tr>
+        <th><i class="fa fa-building"></i> Organization</th>
+        <th><i class="fa fa-star"></i> Rating</th>
+        <th><i class="fa fa-brain"></i> Sentiment</th>
+        <th><i class="fa fa-message"></i> Feedback</th>
+        <th><i class="fa fa-clock"></i> Date</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for fb in feedbacks %}
+      <tr>
+        <td class="provider-name">
+          {{ fb.provider.organization_name }}
+        </td>
+
+        <td class="rating">
+          ⭐ {{ fb.rating }}/5
+        </td>
+
+        <td>
+          {% if fb.sentiment == "positive" %}
+            <span class="badge-sentiment badge-positive">
+              <i class="fa fa-smile"></i> Positive
+            </span>
+          {% elif fb.sentiment == "negative" %}
+            <span class="badge-sentiment badge-negative">
+              <i class="fa fa-frown"></i> Negative
+            </span>
+          {% else %}
+            <span class="badge-sentiment badge-neutral">
+              <i class="fa fa-meh"></i> Neutral
+            </span>
+          {% endif %}
+        </td>
+
+        <td class="feedback-msg">
+          {{ fb.message }}
+        </td>
+
+        <td class="feedback-date">
+          {{ fb.created_at|date:"d M Y" }}<br>
+          {{ fb.created_at|time:"h:i A" }}
+        </td>
+      </tr>
+
+      {% empty %}
+      <tr>
+        <td colspan="5" class="empty-state">
+          <i class="fa fa-inbox fa-2x mb-2"></i><br>
+          No feedback submitted yet
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

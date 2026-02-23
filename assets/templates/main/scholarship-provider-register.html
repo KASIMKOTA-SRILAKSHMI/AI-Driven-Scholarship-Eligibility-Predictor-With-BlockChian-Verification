@@ -1,0 +1,360 @@
+{% extends "base-main.html" %}
+{% load static %}
+
+{% block title %}Scholarship Provider Registration | ScholarChain AI{% endblock %}
+
+{% block content %}
+
+<style>
+/* ================= PAGE HERO ================= */
+.page-hero {
+  position: relative;
+  height: 320px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.page-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--background-color), transparent 30%);
+  z-index: 2;
+}
+
+.page-hero-container {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding-top: 80px;
+}
+
+.page-hero h1 {
+  color: #fff;
+  font-size: 42px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.page-hero p {
+  color: #e5e7eb;
+  max-width: 700px;
+}
+
+.breadcrumbs {
+  color: #d1d5db;
+  font-size: 15px;
+}
+
+.breadcrumbs a {
+  color: var(--accent-color);
+  font-weight: 500;
+}
+
+.breadcrumbs span {
+  margin: 0 6px;
+}
+
+/* ================= CARD ================= */
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 20px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 1100px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  border-radius: 22px;
+  padding: 45px;
+  box-shadow: 0 14px 55px rgba(0, 0, 0, 0.18);
+}
+
+/* ================= FORM ================= */
+.login-form-side h2 {
+  color: #18d26e;
+  font-weight: 700;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.input-group-text {
+  background-color: #18d26e;
+  color: #fff;
+  border: none;
+}
+
+.form-control {
+  height: 45px;
+  border-radius: 8px;
+}
+
+textarea.form-control {
+  height: auto;
+  min-height: 120px;
+  resize: none;
+}
+
+.form-control:focus {
+  border-color: #18d26e;
+  box-shadow: 0 0 0 0.2rem rgba(24, 210, 110, 0.25);
+}
+
+/* ================= GRID ================= */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  align-items: stretch;
+}
+
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ================= SECTIONS ================= */
+.form-section {
+  background: #f9fafb;
+  border-radius: 16px;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-section h5 {
+  font-weight: 700;
+  color: #18d26e;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-spacer {
+  flex-grow: 1;
+}
+
+/* ================= BUTTON ================= */
+.btn-login {
+  background-color: #18d26e;
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  padding: 14px;
+  border-radius: 10px;
+  transition: 0.3s ease;
+}
+
+.btn-login:hover {
+  background-color: #15b85f;
+}
+
+.forgot-link {
+  color: #18d26e;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}
+.form-image-wrapper {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.form-image-wrapper img {
+  width: 100%;
+  max-width: 320px;   /* control width */
+  height: auto;
+  object-fit: contain;
+}
+
+
+
+</style>
+
+<!-- ================= HERO ================= -->
+<section class="page-hero dark-background">
+  <img src="{% static 'main/img/hero-carousel/hero-carousel-3.jpg' %}" alt="">
+  <div class="page-hero-container">
+    <h1>Scholarship Provider Registration</h1>
+    <p>
+      Register your organization to offer scholarships securely
+      using AI-based eligibility analysis and blockchain verification.
+    </p>
+    <nav class="breadcrumbs">
+      <a href="{% url 'index' %}">Home</a>
+      <span>/</span>
+      <span>Scholarship Provider Registration</span>
+    </nav>
+  </div>
+</section>
+
+<!-- ================= FORM ================= -->
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-form-side">
+      <h2>Register as Scholarship Provider</h2>
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="form-grid">
+
+          <!-- ========= LEFT COLUMN ========= -->
+          <div class="form-section">
+            <h5>Organization Details</h5>
+
+            <div class="form-fields">
+
+              <div class="input-group">
+                <span class="input-group-text"><i class="fa fa-building"></i></span>
+                <input type="text" class="form-control" name="organization_name" placeholder="Organization / Institution Name" required>
+              </div>
+
+              <div class="input-group">
+                <span class="input-group-text"><i class="fa fa-image"></i></span>
+                <input type="file" class="form-control" name="provider_image" accept="image/*" required>
+              </div>
+
+              <div class="input-group">
+                <span class="input-group-text"><i class="fa fa-briefcase"></i></span>
+                <select class="form-control" name="provider_type" required>
+                  <option value="">Select Provider Type</option>
+                  <option>Government</option>
+                  <option>Private Organization</option>
+                  <option>University / College</option>
+                  <option>NGO / Trust</option>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <span class="input-group-text"><i class="fa fa-envelope"></i></span>
+                <input type="email" class="form-control" name="email" placeholder="Official Email Address" required>
+              </div>
+
+              <div class="input-group">
+                <span class="input-group-text"><i class="fa fa-phone"></i></span>
+                <input type="text" class="form-control" name="phone" placeholder="Contact Number" required>
+              </div>
+
+              <div class="input-group">
+                <span class="input-group-text"><i class="fa fa-user"></i></span>
+                <input type="text" class="form-control" name="username" placeholder="Username" required>
+              </div>
+
+              <div class="input-group">
+                <span class="input-group-text"><i class="fa fa-lock"></i></span>
+                <input type="password" class="form-control" name="password" placeholder="Password" required>
+              </div>
+
+              <div class="input-group">
+                <span class="input-group-text"><i class="fa fa-lock"></i></span>
+                <input type="password" class="form-control" name="confirm_password" placeholder="Confirm Password" required>
+              </div>
+
+              <textarea class="form-control" name="address" placeholder="Organization Address" required></textarea>
+
+            </div>
+          </div>
+
+          <!-- ========= RIGHT COLUMN ========= -->
+          <div class="form-section">
+            <h5>Verification & Identity</h5>
+
+            <div class="form-fields">
+
+              <div class="input-group">
+                <span class="input-group-text"><i class="fa fa-id-card"></i></span>
+                <input type="text" class="form-control" name="aadhaar_number"
+                       placeholder="Aadhaar Number" maxlength="12" pattern="\d{12}"
+                       inputmode="numeric" required>
+              </div>
+
+              <div class="input-group">
+                <span class="input-group-text"><i class="fa fa-address-card"></i></span>
+                <input type="text" class="form-control" name="pan_number"
+                       placeholder="PAN Number" maxlength="10"
+                       style="text-transform:uppercase" required>
+              </div>
+
+              <div class="input-group">
+                <span class="input-group-text"><i class="fa fa-file-upload"></i></span>
+                <input type="file" class="form-control" name="govt_id_proof"
+                       accept=".jpg,.jpeg,.png,.pdf" required>
+              </div>
+
+              <small class="text-muted">
+                PAN / Aadhaar / GST Certificate
+              </small>
+
+              <div class="input-group">
+                <span class="input-group-text"><i class="fa fa-certificate"></i></span>
+                <input type="file" class="form-control" name="organization_proof"
+                       accept=".jpg,.jpeg,.png,.pdf" required>
+              </div>
+
+              <small class="text-muted">
+                Trust Deed / NGO / University / Govt Approval
+              </small>
+<!-- ===== Illustration Image ===== -->
+<div class="form-image-wrapper">
+  <img src="{% static 'main/img/one.png' %}"
+       alt="Provider Verification Illustration">
+</div>
+
+              <div class="form-spacer"></div>
+
+            </div>
+          </div>
+
+        </div>
+
+        <p class="text-muted text-center small mt-4">
+          All submitted documents will be verified by administrators.
+          False information may result in permanent account suspension.
+        </p>
+
+        <button type="submit" class="btn btn-login w-100 mt-4">
+          Register Provider
+        </button>
+      </form>
+
+      <p class="text-center mt-3 text-muted">
+        Already registered?
+        <a href="{% url 'scholarship_provider_login' %}" class="forgot-link">
+          Login here
+        </a>
+      </p>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

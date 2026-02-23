@@ -1,0 +1,159 @@
+{% extends "provider_base.html" %}
+{% block title %}Document Verification{% endblock %}
+
+{% block content %}
+<style>
+:root{
+  --ok:#166534;
+  --bad:#991b1b;
+}
+
+/* Layout */
+.verify-wrap{
+  max-width:900px;
+  margin:24px auto;
+}
+
+/* Title */
+.verify-title{
+  font-size:22px;
+  font-weight:800;
+  display:flex;
+  gap:10px;
+  margin-bottom:18px;
+}
+
+/* Status */
+.status-box{
+  border-radius:14px;
+  padding:16px 20px;
+  font-weight:800;
+  margin-bottom:22px;
+}
+
+.status-ok{
+  background:#ecfdf5;
+  color:var(--ok);
+  border-left:6px solid #22c55e;
+}
+
+.status-bad{
+  background:#fef2f2;
+  color:var(--bad);
+  border-left:6px solid #dc2626;
+}
+
+/* Card */
+.verify-card{
+  background:#ffffff;
+  border-radius:18px;
+  padding:24px;
+  box-shadow:0 12px 32px rgba(15,23,42,.08);
+}
+
+/* Rows */
+.verify-row{
+  margin-bottom:16px;
+}
+
+.verify-label{
+  font-size:13px;
+  font-weight:700;
+  color:#374151;
+}
+
+.verify-value{
+  font-size:14px;
+}
+
+/* Hash */
+.hash-box{
+  background:#0f172a;
+  color:#f8fafc;
+  padding:10px 14px;
+  border-radius:10px;
+  font-family:monospace;
+  font-size:12px;
+  overflow-x:auto;
+}
+
+/* Actions */
+.verify-actions{
+  margin-top:22px;
+  display:flex;
+  gap:14px;
+}
+
+.btn-pill{
+  border-radius:999px;
+  padding:10px 22px;
+  font-weight:800;
+  text-decoration:none;
+}
+
+.btn-back{
+  background:#e5e7eb;
+  color:#111;
+}
+
+.btn-open{
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:#fff;
+}
+</style>
+
+<div class="verify-wrap">
+
+  <div class="verify-title">
+    🛡 Document Authenticity Check
+  </div>
+
+  {% if verified %}
+    <div class="status-box status-ok">
+      ✔ AUTHENTIC — Document matches blockchain record
+    </div>
+  {% else %}
+    <div class="status-box status-bad">
+      ⚠ TAMPERED — File hash mismatch detected
+    </div>
+  {% endif %}
+
+  <div class="verify-card">
+
+    <div class="verify-row">
+      <div class="verify-label">Document Type</div>
+      <div class="verify-value">{{ document.get_document_type_display }}</div>
+    </div>
+
+    <div class="verify-row">
+      <div class="verify-label">Live File Hash</div>
+      <div class="hash-box">{{ live_hash }}</div>
+    </div>
+
+    <div class="verify-row">
+      <div class="verify-label">Stored Snapshot Hash</div>
+      <div class="hash-box">{{ stored_hash }}</div>
+    </div>
+
+    <div class="verify-row">
+      <div class="verify-label">On-Chain Hash</div>
+      <div class="hash-box">{{ onchain_hash }}</div>
+    </div>
+
+  </div>
+
+  <div class="verify-actions">
+    <a href="{% url 'provider_application_detail' application.id %}"
+       class="btn-pill btn-back">
+      ← Back
+    </a>
+
+    <a href="{{ document.document_file.url }}"
+       target="_blank"
+       class="btn-pill btn-open">
+      📄 Open Document
+    </a>
+  </div>
+
+</div>
+{% endblock %}

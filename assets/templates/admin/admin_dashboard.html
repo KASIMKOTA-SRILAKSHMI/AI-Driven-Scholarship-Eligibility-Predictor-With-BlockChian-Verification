@@ -1,0 +1,251 @@
+{% extends 'admin_base.html' %}
+{% block content %}
+
+<style>
+:root{
+  --theme-green:#18d26e;
+  --theme-green-dark:#16a34a;
+  --theme-dark:#0f172a;
+  --theme-muted:#64748b;
+}
+
+/* TITLE */
+.admin-title{
+  font-weight:700;
+  color:var(--theme-dark);
+}
+
+/* ================= STAT CARDS ================= */
+.stat-card{
+  background:#ffffff;
+  border-radius:16px;
+  padding:26px 20px;
+  box-shadow:0 6px 18px rgba(15,23,42,.06);
+  transition:.25s ease;
+}
+
+.stat-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 12px 30px rgba(15,23,42,.12);
+}
+
+
+.bg-primary{background:linear-gradient(135deg,#2563eb,#1d4ed8);}
+.bg-warning{background:linear-gradient(135deg,#facc15,#eab308);}
+.bg-success{background:linear-gradient(135deg,#18d26e,#12b85f);}
+.bg-danger{background:linear-gradient(135deg,#ef4444,#dc2626);}
+
+.stat-number{
+  font-size:30px;
+  font-weight:800;
+  color:var(--theme-dark);
+}
+
+.stat-label{
+  font-size:14px;
+  color:var(--theme-muted);
+}
+
+/* ================= CONTENT CARDS ================= */
+.card{
+  border:none;
+  border-radius:16px;
+  box-shadow:0 8px 24px rgba(15,23,42,.06);
+}
+
+.btn-success{
+  background:var(--theme-green);
+  border:none;
+  border-radius:12px;
+  font-weight:600;
+}
+
+.btn-success:hover{
+  background:var(--theme-green-dark);
+}
+.stat-icon{
+  font-size:42px;
+  color:var(--theme-green);
+  margin-bottom:14px;
+}
+h5 i{
+  transition: transform .2s ease;
+}
+h5:hover i{
+  transform: translateY(-1px);
+}
+
+</style>
+
+<!-- HEADER -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="admin-title">Admin Dashboard</h1>
+</div>
+
+<!-- ================= STAT CARDS ROW ================= -->
+<div class="row g-4">
+
+  <!-- Registered Students -->
+  <div class="col-md-3">
+    <div class="stat-card text-center">
+      <i class="fa fa-users stat-icon"></i>
+      <div class="stat-number">{{ total_students }}</div>
+      <div class="stat-label">Registered Students</div>
+    </div>
+  </div>
+
+  <!-- Pending Students -->
+  <div class="col-md-3">
+    <div class="stat-card text-center">
+      <i class="fa fa-user-clock stat-icon"></i>
+      <div class="stat-number">{{ pending_students }}</div>
+      <div class="stat-label">Pending Students</div>
+    </div>
+  </div>
+
+  <!-- Scholarship Providers -->
+  <div class="col-md-3">
+    <div class="stat-card text-center">
+      <i class="fa fa-graduation-cap stat-icon"></i>
+      <div class="stat-number">{{ total_providers }}</div>
+      <div class="stat-label">Scholarship Providers</div>
+    </div>
+  </div>
+
+  <!-- Pending Providers -->
+  <div class="col-md-3">
+    <div class="stat-card text-center">
+      <i class="fa-solid fa-hourglass-half stat-icon"></i>
+
+      <div class="stat-number">{{ pending_providers }}</div>
+      <div class="stat-label">Pending Providers</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================= OVERVIEW + ACTIONS ================= -->
+<div class="row mt-4 g-4">
+
+  <div class="col-md-6">
+    <div class="card p-4 h-100">
+      <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+  <i class="fa fa-chart-line text-success"></i>
+  System Overview
+</h5>
+
+      <ul class="list-unstyled text-muted">
+  <li class="d-flex align-items-center mb-2">
+    <i class="fa fa-brain text-success me-2"></i>
+    AI eligibility engine active
+  </li>
+  <li class="d-flex align-items-center mb-2">
+    <i class="fa fa-link text-success me-2"></i>
+    Blockchain verification enabled
+  </li>
+  <li class="d-flex align-items-center mb-2">
+    <i class="fa fa-key text-success me-2"></i>
+    OTP & admin approval workflow
+  </li>
+  <li class="d-flex align-items-center mb-2">
+    <i class="fa fa-shield-halved text-success me-2"></i>
+    Tamper-proof award logs
+  </li>
+  <li class="d-flex align-items-center">
+    <i class="fa fa-user-lock text-success me-2"></i>
+    Role-based access control
+  </li>
+</ul>
+
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card p-4 h-100">
+      <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+  <i class="fa fa-bolt text-success"></i>
+  Admin Actions
+</h5>
+
+      <ul class="list-unstyled mb-3">
+        <li>✓ Verify students</li>
+        <li>✓ Approve providers</li>
+        <li>✓ Monitor AI decisions</li>
+        <li>✓ Audit blockchain</li>
+      </ul>
+
+      <a href="{% url 'admin_pending_scholarship_providers' %}"
+         class="btn btn-success w-100">
+        Review Pending Providers
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================= RECENT ACTIVITY ================= -->
+<div class="card mt-4 p-4">
+  <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+ <i class="fa-solid fa-clock text-success"></i>
+
+  Recent Activity
+</h5>
+
+
+  <table class="table table-sm align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Activity</th>
+        <th>User</th>
+        <th>Status</th>
+        <th>Time</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <!-- ================= STUDENTS ================= -->
+      {% for student in recent_students %}
+      <tr>
+        <td>Student Registered</td>
+        <td>{{ student.full_name }}</td>
+        <td>
+          {% if student.status == "approved" %}
+            <span class="badge bg-success">Approved</span>
+          {% else %}
+            <span class="badge bg-warning">Pending</span>
+          {% endif %}
+        </td>
+        <td>{{ student.created_at|timesince }} ago</td>
+      </tr>
+      {% endfor %}
+
+      <!-- ================= PROVIDERS ================= -->
+      {% for provider in recent_providers %}
+      <tr>
+        <td>Provider Registered</td>
+        <td>{{ provider.organization_name }}</td>
+        <td>
+          {% if provider.status == "approved" %}
+            <span class="badge bg-success">Approved</span>
+          {% else %}
+            <span class="badge bg-warning">Pending</span>
+          {% endif %}
+        </td>
+        <td>{{ provider.created_at|timesince }} ago</td>
+      </tr>
+      {% endfor %}
+
+      {% if recent_students|length == 0 and recent_providers|length == 0 %}
+      <tr>
+        <td colspan="4" class="text-center text-muted">
+          No recent activity
+        </td>
+      </tr>
+      {% endif %}
+
+    </tbody>
+  </table>
+</div>
+
+
+{% endblock %}

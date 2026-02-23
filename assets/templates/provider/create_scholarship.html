@@ -1,0 +1,257 @@
+{% extends "provider_base.html" %}
+{% block title %}Publish Scholarship{% endblock %}
+
+{% block content %}
+
+<style>
+  
+/* ================= WRAPPER ================= */
+.publish-wrap{
+  max-width: 1000px;
+}
+
+/* ================= HEADER ================= */
+.publish-header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:6px;
+}
+
+.publish-header h4{
+  margin:0;
+  font-weight:700;
+}
+
+.publish-sub{
+  font-size:13px;
+  color:#6b7280;
+  margin-bottom:18px;
+}
+
+/* ================= PANEL ================= */
+.form-panel{
+  background:#ffffff;
+  border:1px solid #e5e7eb;
+  border-radius:14px;
+  padding:22px;
+}
+
+/* ================= SECTIONS ================= */
+.form-section{
+  margin-bottom:0px;
+}
+
+.section-title{
+  font-size:13px;
+  font-weight:700;
+  color:#16a34a;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:0px !important;
+}
+
+/* ================= FIELDS ================= */
+.form-label{
+  font-size:12px;
+  font-weight:600;
+  color:#6b7280;
+  margin-bottom:4px;
+}
+
+.form-control{
+  border-radius:10px;
+  padding:10px 12px;
+}
+
+/* ================= ACTION ================= */
+.form-actions{
+  border-top:1px solid #e5e7eb;
+  padding-top:14px;
+  display:flex;
+  justify-content:flex-end;
+}
+
+.publish-btn{
+  background:#22c55e;
+  color:#fff;
+  border:none;
+  border-radius:999px;
+  padding:10px 28px;
+  font-weight:700;
+}
+</style>
+
+<div class="publish-wrap">
+
+  <!-- HEADER -->
+  <div class="publish-header">
+    <i class="fa fa-graduation-cap text-success"></i>
+    <h4>Publish Scholarship</h4>
+  </div>
+  <div class="publish-sub">
+    Provide accurate details to make the scholarship live for students
+  </div>
+
+  <!-- FORM -->
+  <form method="post" class="form-panel">
+    {% csrf_token %}
+
+    <!-- ================= BASIC INFORMATION ================= -->
+    <div class="form-section">
+      <div class="section-title">
+        <i class="fa fa-circle-info"></i> Basic Information
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Scholarship Title *</label>
+        <input type="text" name="title" class="form-control" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Scholarship Code *</label>
+        <input type="text" name="scholarship_code"
+               class="form-control" placeholder="GOV-SCH-2026" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Detailed Description *</label>
+        <textarea name="description" rows="3"
+                  class="form-control" required></textarea>
+      </div>
+    </div>
+
+    <!-- ================= FINANCIAL DETAILS ================= -->
+    <div class="form-section">
+      <div class="section-title">
+        <i class="fa fa-wallet"></i> Financial Details
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Scholarship Amount (₹) *</label>
+          <input type="number" name="amount"
+                 class="form-control" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Amount Type *</label>
+          <select name="amount_type" class="form-control" required>
+            <option value="one_time">One Time</option>
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ELIGIBILITY ================= -->
+    <div class="form-section">
+      <div class="section-title">
+        <i class="fa fa-user-check"></i> Eligibility Criteria
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label class="form-label">Minimum Percentage / CGPA *</label>
+          <input type="number" step="0.01"
+                 name="min_percentage"
+                 class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Maximum Family Income (₹) *</label>
+          <input type="number"
+                 name="max_family_income"
+                 class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Category Allowed *</label>
+          <input type="text"
+                 name="category_allowed"
+                 class="form-control"
+                 placeholder="General / OBC / SC / ST / All" required>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Eligible Courses / Branches *</label>
+        <input type="text"
+               name="course_allowed"
+               class="form-control" required>
+      </div>
+    </div>
+
+    <!-- ================= RULES ================= -->
+    <div class="form-section">
+      <div class="section-title">
+        <i class="fa fa-clipboard-list"></i> Application Rules
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Total Slots Available *</label>
+          <input type="number"
+                 name="total_slots"
+                 class="form-control" required>
+        </div>
+
+        <div class="col-md-6 d-flex align-items-center">
+          <div class="form-check mt-3">
+            <input type="checkbox"
+                   name="renewable"
+                   class="form-check-input">
+            <label class="form-check-label">
+              Renewable Every Year
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Documents Required *</label>
+        <textarea name="documents_required"
+                  rows="2"
+                  class="form-control"
+                  placeholder="Income Certificate, Bonafide, Marksheets"
+                  required></textarea>
+      </div>
+    </div>
+
+    <!-- ================= DATES ================= -->
+    <div class="form-section">
+      <div class="section-title">
+        <i class="fa fa-calendar-days"></i> Important Dates
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Application Start Date *</label>
+          <input type="date"
+                 name="start_date"
+                 class="form-control" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Application Deadline *</label>
+          <input type="date"
+                 name="deadline"
+                 class="form-control" required>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ACTION ================= -->
+    <div class="form-actions">
+      <button type="submit" class="publish-btn">
+        <i class="fa fa-paper-plane me-2"></i>
+        Publish Scholarship
+      </button>
+    </div>
+
+  </form>
+</div>
+
+{% endblock %}

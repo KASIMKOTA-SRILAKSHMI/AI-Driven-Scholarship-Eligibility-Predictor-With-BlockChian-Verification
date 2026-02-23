@@ -1,0 +1,94 @@
+{% extends "base-user.html" %}
+{% block title %}{{ scholarship.title }}{% endblock %}
+
+{% block content %}
+
+<style>
+.detail-card{
+  background:#fff;
+  border-radius:18px;
+  padding:30px;
+  box-shadow:0 12px 35px rgba(0,0,0,.1);
+}
+
+.section-title{
+  font-weight:800;
+  color:#16a34a;
+  margin-top:22px;
+  margin-bottom:8px;
+}
+
+.apply-btn{
+  background:#22c55e;
+  border:none;
+  border-radius:999px;
+  padding:12px 28px;
+  color:#fff;
+  font-weight:700;
+}
+.apply-btn:hover{ background:#16a34a; }
+</style>
+
+<div class="detail-card">
+
+  <!-- HEADER -->
+  <h3 class="fw-bold mb-1">
+    <i class="fa fa-graduation-cap text-success me-2"></i>
+    {{ scholarship.title }}
+  </h3>
+
+  <p class="text-muted">
+    Provided by {{ scholarship.provider.organization_name }}
+  </p>
+
+  <p>{{ scholarship.description }}</p>
+
+  <!-- FINANCIAL -->
+  <div class="section-title">Financial Details</div>
+  <ul class="small">
+    <li>Amount: ₹{{ scholarship.amount }}</li>
+    <li>Type: {{ scholarship.get_amount_type_display }}</li>
+  </ul>
+
+  <!-- ELIGIBILITY -->
+  <div class="section-title">Eligibility Criteria</div>
+  <ul class="small">
+    <li>Minimum Score: {{ scholarship.min_percentage }}%</li>
+    <li>Maximum Family Income: ₹{{ scholarship.max_family_income }}</li>
+    <li>Category: {{ scholarship.category_allowed }}</li>
+    <li>Courses: {{ scholarship.course_allowed }}</li>
+  </ul>
+
+  <!-- RULES -->
+  <div class="section-title">Application Rules</div>
+  <ul class="small">
+    <li>Total Slots: {{ scholarship.total_slots }}</li>
+    <li>Renewable: {{ scholarship.renewable|yesno:"Yes,No" }}</li>
+    <li>Documents Required: {{ scholarship.documents_required }}</li>
+  </ul>
+
+  <!-- DATES -->
+  <div class="section-title">Important Dates</div>
+  <ul class="small">
+    <li>Start Date: {{ scholarship.start_date|date:"d M Y" }}</li>
+    <li>Deadline: {{ scholarship.deadline|date:"d M Y" }}</li>
+  </ul>
+
+  <!-- ACTION -->
+  <div class="mt-4 text-end">
+    <form method="post">
+      {% csrf_token %}
+      <button class="apply-btn">
+       <a href="{% url 'apply_for_scholarship' scholarship.id %}"
+   class="apply-btn">
+  <i class="fa fa-paper-plane me-2"></i>
+  Apply for Scholarship
+</a>
+
+      </button>
+    </form>
+  </div>
+
+</div>
+
+{% endblock %}

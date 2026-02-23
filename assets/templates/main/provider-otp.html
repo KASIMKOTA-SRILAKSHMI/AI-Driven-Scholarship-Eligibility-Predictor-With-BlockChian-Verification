@@ -1,0 +1,117 @@
+{% extends "base-main.html" %}
+{% load static %}
+
+{% block title %}Provider OTP Verification{% endblock %}
+
+{% block content %}
+<style>
+    /* ===============================
+   PAGE HERO / BREADCRUMB
+================================ */
+.page-hero {
+  position: relative;
+  height: 320px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.page-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--background-color), transparent 30%);
+  z-index: 2;
+}
+
+.page-hero-container {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding-top: 80px;
+}
+
+.page-hero h1 {
+  color: #fff;
+  font-size: 42px;
+  font-weight: 700;
+}
+
+.breadcrumbs {
+  font-size: 15px;
+  color: #d1d5db;
+}
+
+.breadcrumbs a {
+  color: var(--accent-color);
+  font-weight: 500;
+}
+
+.breadcrumbs span {
+  margin: 0 6px;
+}
+</style>
+<!-- Breadcrumb Hero -->
+<section class="page-hero dark-background">
+  <img src="{% static 'main/img/hero-carousel/hero-carousel-1.jpg' %}" alt="">
+
+  <div class="page-hero-container">
+    <h1>OTP Verification</h1>
+    <p>Secure verification to activate your student account</p>
+
+    <nav class="breadcrumbs">
+      <a href="{% url 'index' %}">Home</a>
+      <span>/</span>
+      <span>Verify OTP</span>
+    </nav>
+  </div>
+</section>
+<div class="container d-flex justify-content-center align-items-center"
+     style="min-height:80vh;">
+
+  <div class="card shadow p-4" style="max-width:420px;width:100%;">
+
+    <h4 class="text-center mb-2">OTP Verification</h4>
+    <p class="text-center text-muted mb-4">
+      Enter the OTP sent to your registered mobile number
+    </p>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label class="form-label">Enter OTP</label>
+        <input type="text"
+               name="otp"
+               class="form-control text-center"
+               maxlength="4"
+               placeholder="XXXX"
+               required>
+      </div>
+
+      <button type="submit" class="btn btn-success w-100">
+        Verify OTP
+      </button>
+    </form>
+
+    <p class="text-center mt-3 text-muted small">
+      Didn’t receive OTP? Please wait or contact support.
+    </p>
+
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,291 @@
+{% extends "admin_base.html" %}
+{% block content %}
+
+<style>
+/* ================= PAGE HEADER ================= */
+.audit-header{
+  background:linear-gradient(135deg,#020617,#0f172a);
+  color:#fff;
+  padding:20px 26px;
+  border-radius:16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:24px;
+}
+
+.audit-header h4{
+  font-weight:900;
+  margin:0;
+}
+
+.audit-header small{
+  opacity:.8;
+  font-size:13px;
+}
+
+/* ================= CARD ================= */
+.audit-card{
+  background:#fff;
+  border-radius:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.07);
+  padding:20px;
+}
+
+/* ================= TABLE ================= */
+.audit-table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0 10px;
+}
+
+.audit-table thead th{
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:#475569;
+  font-weight:800;
+  padding:10px 12px;
+}
+
+.audit-row{
+  background:#ffffff;
+  border-radius:12px;
+  box-shadow:0 6px 18px rgba(0,0,0,.05);
+}
+
+.audit-row td{
+  padding:14px 12px;
+  vertical-align:top;
+}
+
+/* ================= DATE ================= */
+.audit-date{
+  font-weight:700;
+  color:#020617;
+}
+.audit-time{
+  font-size:12px;
+  color:#64748b;
+}
+
+/* ================= ACTION BADGES ================= */
+.action-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:800;
+}
+
+.awarded{ background:#fef3c7; color:#92400e; }
+.approved{ background:#dcfce7; color:#166534; }
+.rejected{ background:#fee2e2; color:#991b1b; }
+.default{ background:#e5e7eb; color:#111827; }
+
+/* ================= IDENTITY ================= */
+.identity-main{
+  font-weight:700;
+  color:#020617;
+}
+.identity-sub{
+  font-size:12px;
+  color:#64748b;
+}
+
+/* ================= META ================= */
+.meta-box{
+  background:#f8fafc;
+  border:1px solid #e5e7eb;
+  border-radius:10px;
+  padding:10px 12px;
+  margin-top:8px;
+  font-size:13px;
+  color:#334155;
+}
+
+/* ================= ACTION BAR ================= */
+.audit-actions{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+
+.audit-btn{
+  font-size:12px;
+  padding:5px 12px;
+  border-radius:999px;
+  font-weight:700;
+  text-decoration:none;
+  border:1px solid transparent;
+}
+
+.btn-student{ background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; }
+.btn-provider{ background:#f0fdf4; color:#166534; border-color:#bbf7d0; }
+.btn-application{ background:#fff7ed; color:#9a3412; border-color:#fed7aa; }
+.btn-scholarship{ background:#faf5ff; color:#6b21a8; border-color:#e9d5ff; }
+
+.audit-btn:hover{ opacity:.85 }
+
+/* ================= EMPTY ================= */
+.audit-empty{
+  text-align:center;
+  padding:40px;
+  color:#64748b;
+  font-size:15px;
+}
+.action-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 16px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.2px;
+  white-space:nowrap;
+}
+
+/* 🏆 AWARDED */
+.awarded{
+  background:linear-gradient(135deg,#facc15,#fde68a,#facc15);
+  color:#7c2d12;
+  box-shadow:
+    0 0 0 rgba(250,204,21,.6);
+  position:relative;
+}
+
+.awarded i{
+  font-size:13px;
+  animation:trophyPulse 1.6s infinite ease-in-out;
+}
+
+/* subtle glow */
+@keyframes trophyPulse{
+  0%{ transform:scale(1); }
+  50%{ transform:scale(1.15); }
+  100%{ transform:scale(1); }
+}
+
+</style>
+
+<!-- ================= HEADER ================= -->
+<div class="audit-header">
+  <div>
+    <h4>System Audit Logs</h4>
+    <small>Complete trace of application lifecycle events</small>
+  </div>
+  <span>
+    <i class="fa fa-shield-halved me-1"></i> Admin Only
+  </span>
+</div>
+
+<!-- ================= CARD ================= -->
+<div class="audit-card">
+
+  <table class="audit-table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Action</th>
+        <th>Actor</th>
+        <th>Target</th>
+        <th>Details</th>
+      </tr>
+    </thead>
+
+    <tbody>
+    {% for log in logs %}
+      <tr class="audit-row">
+
+        <!-- DATE -->
+        <td>
+          <div class="audit-date">{{ log.created_at|date:"d M Y" }}</div>
+          <div class="audit-time">{{ log.created_at|date:"h:i A" }}</div>
+        </td>
+
+        <!-- ACTION -->
+        <td>
+          {% if log.action == "SCHOLARSHIP_AWARDED" %}
+          <span class="action-chip awarded">
+  <i class="fa fa-trophy"></i>
+  Awarded
+</span>
+
+          {% elif log.action == "APPROVED" %}
+            <span class="action-chip approved">✔ Approved</span>
+          {% elif log.action == "REJECTED" %}
+            <span class="action-chip rejected">✖ Rejected</span>
+          {% else %}
+            <span class="action-chip default">{{ log.action }}</span>
+          {% endif %}
+        </td>
+
+        <!-- ACTOR -->
+        <td>
+          <div class="identity-main">{{ log.actor.organization_name }}</div>
+          <div class="identity-sub">{{ log.actor.provider_type }}</div>
+        </td>
+
+        <!-- TARGET -->
+        <td>
+          <div class="identity-main">{{ log.application.student.full_name }}</div>
+          <div class="identity-sub">
+            {{ log.application.scholarship.title }}
+          </div>
+        </td>
+
+        <!-- DETAILS -->
+        <td>
+          {% if log.old_status and log.new_status %}
+          <div class="meta-box">
+            Status: {{ log.old_status }} → {{ log.new_status }}
+          </div>
+          {% endif %}
+
+          {% if log.reason %}
+          <div class="meta-box">
+            {{ log.reason }}
+          </div>
+          {% endif %}
+
+          {% if log.ai_explanation %}
+          <div class="meta-box">
+            🤖 {{ log.ai_explanation }}
+          </div>
+          {% endif %}
+
+          {% if log.tx_hash %}
+          <div class="meta-box">
+            🔗 TX:
+            <a href="https://etherscan.io/tx/{{ log.tx_hash }}" target="_blank">
+              {{ log.tx_hash|slice:":10" }}…
+            </a>
+          </div>
+          {% endif %}
+
+          <!-- ACTIONS -->
+          <div class="audit-actions mt-2">
+            <a href="{% url 'admin_student_detail' log.application.student.id %}" class="audit-btn btn-student">Student</a>
+            <a href="{% url 'admin_provider_details' log.actor.id %}" class="audit-btn btn-provider">Provider</a>
+            <a href="{% url 'admin_application_detail' log.application.id %}" class="audit-btn btn-application">Application</a>
+            <a href="{% url 'admin_scholarship_detail' log.application.scholarship.id %}" class="audit-btn btn-scholarship">Scholarship</a>
+          </div>
+
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="5" class="audit-empty">
+          🚫 No audit logs available
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+</div>
+
+{% endblock %}

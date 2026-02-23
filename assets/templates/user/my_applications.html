@@ -1,0 +1,347 @@
+{% extends "base-user.html" %}
+{% block title %}My Applications{% endblock %}
+
+{% block content %}
+
+<style>
+:root{
+  --green:#22c55e;
+  --green-dark:#16a34a;
+  --green-soft:#f0fdf4;
+  --border:#dcfce7;
+  --text:#111827;
+  --muted:#6b7280;
+}
+
+/* PAGE HEADER */
+.page-header h4{
+  font-weight:800;
+  color:var(--text);
+  display:flex;
+  align-items:center;
+}
+
+.page-header i{
+  font-size:20px;
+}
+
+/* CARD */
+.app-card{
+  background:#fff;
+  border-radius:18px;
+  border:1px solid var(--border);
+  box-shadow:0 12px 30px rgba(0,0,0,.06);
+}
+
+/* TABLE */
+.table-responsive{
+  overflow-x:auto;
+}
+
+.table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0 10px;
+}
+
+/* HEADER */
+.table thead th{
+  font-size:12px;
+  font-weight:800;
+  color:#166534;
+  background:#f0fdf4;
+  border:none;
+  padding:12px;
+  white-space:nowrap;
+}
+
+/* ROW */
+.table tbody tr{
+  background:#ffffff;
+  border-radius:14px;
+  box-shadow:0 6px 18px rgba(0,0,0,.05);
+}
+
+/* CELL */
+.table tbody td{
+  padding:8px 6px;
+  font-size:14px;
+  vertical-align:middle;
+}
+
+/* COLUMN WIDTHS */
+.table th:nth-child(1), .table td:nth-child(1){ min-width:240px; }
+.table th:nth-child(2), .table td:nth-child(2){ min-width:160px; }
+.table th:nth-child(3), .table td:nth-child(3){ min-width:160px; }
+.table th:nth-child(4), .table td:nth-child(4){ min-width:160px; }
+.table th:nth-child(5), .table td:nth-child(5){ min-width:160px; }
+.table th:nth-child(6), .table td:nth-child(6){ min-width:140px; }
+
+/* BADGES */
+.badge{
+  font-size:12px;
+  font-weight:700;
+  padding:6px 12px;
+  border-radius:999px;
+}
+
+.bg-success{
+  background:linear-gradient(135deg,var(--green),var(--green-dark)) !important;
+}
+
+.bg-warning{
+  background:#fde68a !important;
+}
+
+.bg-danger{
+  background:#fecaca !important;
+  color:#7f1d1d !important;
+}
+
+.bg-primary{
+  background:#dbeafe !important;
+  color:#1e3a8a !important;
+}
+
+/* BUTTON */
+.btn-outline-success{
+  border-radius:999px;
+  font-size:12px;
+  padding:5px 14px;
+}
+
+/* EMPTY STATE */
+.empty-box{
+  background:var(--green-soft);
+  border:1px dashed var(--border);
+  border-radius:16px;
+  padding:30px;
+  text-align:center;
+  color:var(--muted);
+}
+</style>
+
+<div class="container-fluid">
+
+  <!-- HEADER -->
+  <div class="page-header mb-4">
+    <h4>
+      <i class="fa fa-folder-open text-success me-2"></i>
+      My Applications
+    </h4>
+    <p class="text-muted small">
+      Track the status of scholarships you have applied for
+    </p>
+  </div>
+
+  {% if applications %}
+  <div class="app-card p-3">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+
+        <thead>
+          <tr>
+            <th>Scholarship</th>
+            <th>Provider</th>
+            <th>AI Result</th>
+            <th>Status</th>
+            <th>Action</th>
+            <th>Applied On</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for app in applications %}
+          <tr>
+
+            <!-- SCHOLARSHIP -->
+            <td>
+              <strong>{{ app.scholarship.title }}</strong><br>
+              <span class="text-muted small">
+                ₹{{ app.scholarship.amount }}
+              </span>
+            </td>
+
+            <!-- PROVIDER -->
+            <td>
+              {{ app.scholarship.provider.organization_name }}
+            </td>
+
+            <!-- AI -->
+            <td>
+              <strong>{{ app.ai_verdict }}</strong><br>
+              <span class="text-muted small">
+                Score: {{ app.ai_score }}%
+              </span>
+            </td>
+
+            <!-- STATUS -->
+          <td>
+  {% if app.status == "awarded" %}
+    <span class="badge bg-primary">
+      <i class="fa fa-trophy me-1"></i>
+      Awarded
+    </span>
+
+  {% elif app.status == "approved" and app.awarded_count >= app.scholarship.total_slots %}
+    <span class="badge bg-danger">
+      <i class="fa fa-xmark-circle me-1"></i>
+      Not Selected
+    </span>
+
+  {% elif app.status == "approved" %}
+    <span class="badge bg-success">
+      <i class="fa fa-check-circle me-1"></i>
+      Approved
+    </span>
+
+  {% elif app.status == "rejected" %}
+    <span class="badge bg-danger">
+      <i class="fa fa-times-circle me-1"></i>
+      Rejected
+    </span>
+
+  {% else %}
+    <span class="badge bg-warning text-dark">
+      <i class="fa fa-hourglass-half me-1"></i>
+      Under Review
+    </span>
+  {% endif %}
+</td>
+
+
+
+            <!-- ACTION -->
+            <td>
+              {% if app.status == "awarded" %}
+                {% if app.award_feedback %}
+                  <span class="badge bg-success">
+                    Feedback Submitted
+                  </span>
+                {% else %}
+                  <button type="button"
+        class="btn btn-sm btn-outline-success"
+        data-bs-toggle="modal"
+        data-bs-target="#feedbackModal{{ app.id }}">
+  Submit Feedback
+</button>
+
+                {% endif %}
+              {% else %}
+                <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+
+            <!-- DATE -->
+            <td class="text-muted small">
+              {{ app.applied_at|date:"d M Y" }}
+            </td>
+
+          </tr>
+          {% for app in applications %}
+
+{% if app.status == "awarded" and not app.award_feedback %}
+<div class="modal fade"
+     id="feedbackModal{{ app.id }}"
+     tabindex="-1"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4">
+
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">
+          📝 Scholarship Feedback
+        </h5>
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"></button>
+      </div>
+
+      <form method="POST"
+            action="{% url 'submit_award_feedback' app.id %}">
+        {% csrf_token %}
+
+        <div class="modal-body">
+
+          <!-- Q1 -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">
+              Did you receive the scholarship amount?
+            </label>
+            <select name="received_amount"
+                    class="form-select"
+                    required>
+              <option value="">Select</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+
+          <!-- Q2 -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">
+              How was your experience with the scholarship provider?
+            </label>
+            <select name="experience_rating"
+                    class="form-select"
+                    required>
+              <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+              <option value="4">⭐⭐⭐⭐ Good</option>
+              <option value="3">⭐⭐⭐ Average</option>
+              <option value="2">⭐⭐ Poor</option>
+              <option value="1">⭐ Very Bad</option>
+            </select>
+          </div>
+
+          <!-- Q3 -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">
+              Any additional comments? (optional)
+            </label>
+            <textarea name="comments"
+                      class="form-control"
+                      rows="3"></textarea>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button"
+                  class="btn btn-outline-secondary"
+                  data-bs-dismiss="modal">
+            Cancel
+          </button>
+
+          <button type="submit"
+                  class="btn btn-success">
+            Submit Feedback
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endfor %}
+
+          {% endfor %}
+        </tbody>
+
+      </table>
+     
+    </div>
+  </div>
+
+  {% else %}
+    <div class="empty-box mt-4">
+      <i class="fa fa-info-circle mb-2"></i><br>
+      You haven’t applied for any scholarships yet.
+    </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

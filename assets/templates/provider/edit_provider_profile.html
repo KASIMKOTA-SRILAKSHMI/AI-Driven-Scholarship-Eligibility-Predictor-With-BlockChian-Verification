@@ -1,0 +1,209 @@
+{% extends "provider_base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+:root{
+  --green:#22c55e;
+  --green-dark:#16a34a;
+  --border:#e5e7eb;
+  --muted:#6b7280;
+  --text:#111827;
+}
+
+/* Card */
+.form-card{
+  max-width:760px;
+  margin:30px auto;
+  background:#ffffff;
+  padding:36px 38px;
+  border-radius:20px;
+  box-shadow:0 20px 45px rgba(2,6,23,.08);
+  border:1px solid #f1f5f9;
+}
+
+/* Header */
+.form-card h3{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-weight:800;
+  color:var(--text);
+  margin-bottom:28px;
+}
+
+/* Labels */
+.form-label{
+  font-size:13px;
+  font-weight:600;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+
+/* Inputs */
+.form-control{
+  padding:13px 14px;
+  border-radius:14px;
+  border:1px solid var(--border);
+  font-size:14px;
+}
+
+.form-control:focus{
+  border-color:var(--green);
+  box-shadow:0 0 0 4px rgba(34,197,94,.15);
+}
+
+/* Readonly */
+.readonly{
+  background:#f9fafb;
+  cursor:not-allowed;
+}
+
+/* Logo preview */
+.logo-box{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  margin-top:12px;
+}
+
+.logo-preview{
+  width:90px;
+  height:90px;
+  border-radius:16px;
+  object-fit:cover;
+  border:3px solid var(--green);
+}
+
+.file-note{
+  font-size:12px;
+  color:var(--muted);
+}
+
+/* Actions */
+.actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:14px;
+  margin-top:32px;
+}
+
+.btn{
+  padding:12px 22px;
+  border-radius:999px;
+  font-weight:700;
+  font-size:14px;
+}
+
+.btn-success{
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  border:none;
+  color:#fff;
+}
+
+.btn-success:hover{
+  transform:translateY(-1px);
+  box-shadow:0 8px 20px rgba(34,197,94,.3);
+}
+
+.btn-secondary{
+  background:#f3f4f6;
+  color:#111;
+  border:none;
+}
+
+.btn-secondary:hover{
+  background:#e5e7eb;
+}
+</style>
+
+<div class="form-card">
+  <h3>
+    <i class="fa fa-user-pen text-success"></i>
+    Edit Provider Profile
+  </h3>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <!-- Organization Name -->
+    <div class="mb-3">
+      <label class="form-label">Organization Name</label>
+      <input type="text"
+             name="organization_name"
+             class="form-control"
+             value="{{ provider.organization_name }}"
+             required>
+    </div>
+
+    <!-- Provider Type -->
+    <div class="mb-3">
+      <label class="form-label">Provider Type</label>
+      <select name="provider_type" class="form-control">
+        {% for key, label in provider_type_choices %}
+          <option value="{{ key }}"
+            {% if provider.provider_type == key %}selected{% endif %}>
+            {{ label }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Email -->
+    <div class="mb-3">
+      <label class="form-label">Email</label>
+      <input type="email"
+             class="form-control readonly"
+             value="{{ provider.email }}"
+             readonly>
+    </div>
+
+    <!-- Phone -->
+    <div class="mb-3">
+      <label class="form-label">Phone</label>
+      <input type="text"
+             name="phone"
+             class="form-control"
+             value="{{ provider.phone }}"
+             required>
+    </div>
+
+    <!-- Address -->
+    <div class="mb-3">
+      <label class="form-label">Address</label>
+      <textarea name="address"
+                class="form-control"
+                rows="3">{{ provider.address }}</textarea>
+    </div>
+
+    <!-- Logo -->
+    <div class="mb-4">
+      <label class="form-label">Organization Logo</label>
+      <input type="file"
+             name="provider_image"
+             class="form-control">
+
+      <div class="logo-box">
+        {% if provider.provider_image %}
+          <img src="{{ provider.provider_image.url }}"
+               class="logo-preview">
+        {% endif %}
+        <div class="file-note">
+          Recommended: square image<br>
+          Max size: 2MB
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <a href="{% url 'provider_profile' %}" class="btn btn-secondary">
+        Cancel
+      </a>
+      <button type="submit" class="btn btn-success">
+        <i class="fa fa-save"></i> Save Changes
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

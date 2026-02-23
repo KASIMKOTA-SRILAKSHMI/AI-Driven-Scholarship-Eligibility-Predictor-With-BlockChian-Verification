@@ -1,0 +1,496 @@
+{% extends "base-user.html" %}
+
+{% block content %}
+<style>
+   .verify-dialog {
+    border: none;
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,.35);
+}
+
+.verify-dialog::backdrop {
+    background: rgba(0,0,0,0.45);
+}
+.view-btn {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #ffffff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
+  transition: all 0.2s ease;
+}
+
+.view-btn:hover {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  box-shadow: 0 10px 26px rgba(22, 163, 74, 0.45);
+  transform: translateY(-1px);
+}
+
+.view-btn:active {
+  transform: scale(0.97);
+}
+/* ===== PROFILE JOURNEY WRAPPER ===== */
+.profile-journey{
+  background:#ffffff;
+  border-radius:18px;
+  padding:24px 28px 30px;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+  margin-bottom: 5px;
+}
+
+/* ===== HEADER ===== */
+.journey-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+
+.journey-header h5{
+  margin:0;
+  font-weight:700;
+  color:#0f172a;
+}
+
+
+.journey-badge{
+  background:#22c55e;
+  color:#fff;
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:600;
+}
+
+/* ===== TRACK ===== */
+.journey-track{
+  position:relative;
+  height:6px;
+  background:#e5e7eb;
+  border-radius:999px;
+  margin:28px 0 40px;
+  overflow:hidden;
+}
+
+.journey-progress{
+  position:absolute;
+  left:0;
+  top:0;
+  height:100%;
+  background:linear-gradient(90deg,#22c55e,#16a34a);
+  border-radius:999px;
+  transition:width .6s ease;
+}
+
+/* ===== STEPS ===== */
+.journey-steps{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  align-items:center;
+  margin-top:-66px; /* 🔑 pulls circles into center of line */
+}
+
+/* ===== STEP ITEM ===== */
+.journey-step{
+  text-align:center;
+  text-decoration:none;
+  color:#64748b;
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+}
+
+/* ===== ICON CIRCLE ===== */
+.journey-icon{
+  width:46px;
+  height:46px;
+  background:#e5e7eb;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:0 auto 6px;
+  position:relative;
+  z-index:2;
+  border:3px solid #ffffff;
+  transition:all .25s ease;
+}
+
+.journey-icon i{
+  font-size:16px;
+  color:#64748b;
+}
+
+/* ===== DONE STATE ===== */
+.journey-step.done .journey-icon{
+  background:#22c55e;
+  box-shadow:0 0 0 6px rgba(34,197,94,.15);
+}
+
+.journey-step.done i{
+  color:#ffffff;
+}
+
+.journey-step.done{
+  color:#16a34a;
+  font-weight:600;
+}
+
+/* ===== HOVER ===== */
+.journey-step:hover .journey-icon{
+  transform:scale(1.05);
+}
+
+/* ================= AI JOURNEY STEPS ================= */
+/* ===== Journey Guide ===== */
+.journey-guide{
+  background:#ffffff;
+  border-radius:18px;
+  padding:24px 28px;
+  box-shadow:0 12px 30px rgba(0,0,0,.08);
+}
+
+/* 🔥 2 × 2 GRID */
+.guide-steps{
+  display:grid;
+  grid-template-columns: repeat(2, 1fr); /* exactly 2 per row */
+  gap:22px;
+  margin-top:20px;
+}
+
+/* Individual step card */
+.guide-step{
+  display:flex;
+  gap:16px;
+  padding:18px;
+  border-radius:14px;
+  background:#f8fafc;
+  transition:all .2s ease;
+}
+
+.guide-step:hover{
+  background:#f0fdf4;
+  transform:translateY(-2px);
+}
+
+/* Icon */
+.step-icon{
+  width:44px;
+  height:44px;
+  border-radius:12px;
+  background:#22c55e;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  flex-shrink:0;
+}
+
+/* Text */
+.step-content h6{
+  font-weight:700;
+  margin-bottom:4px;
+  color:#0f172a;
+}
+
+.step-content p{
+  font-size:13px;
+  color:#64748b;
+  margin:0;
+}
+
+/* 📱 Mobile: 1 per row */
+@media (max-width:768px){
+  .guide-steps{
+    grid-template-columns: 1fr;
+  }
+}
+.profile-hint{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background: #fffff;
+  padding:5px 2px;
+  border-radius:10px;
+  font-size:14px;
+  color:#065f46;
+  margin-bottom:4px;
+  margin-left:0px;
+  margin-top: 9px;
+}
+
+.profile-hint i{
+  color:#22c55e;
+  font-size:15px;
+}
+
+
+</style>
+<div class="profile-journey">
+
+  <div class="journey-header">
+    <h5>
+      <i class="fa fa-user-check text-success me-2"></i>
+      Profile Completion
+    </h5>
+
+    <span class="journey-badge">
+      {{ completion_percent }}% Complete
+    </span>
+  </div>
+
+  <!-- Progress Track -->
+  <div class="journey-track">
+    <div class="journey-progress"
+         style="width: {{ completion_percent }}%;">
+    </div>
+  </div>
+
+  <!-- Steps -->
+  <div class="journey-steps">
+
+    <!-- BASIC -->
+    <div class="journey-step done">
+      <div class="journey-icon">
+        <i class="fa fa-user"></i>
+      </div>
+      <span>Basic</span>
+    </div>
+
+    <!-- ACADEMIC -->
+    <a href="{% url 'student_academic_details' %}"
+       class="journey-step {% if completed.academic %}done{% endif %}">
+      <div class="journey-icon">
+        <i class="fa fa-book-open"></i>
+      </div>
+      <span>Academic</span>
+    </a>
+
+    <!-- FINANCIAL -->
+    <a href="{% url 'student_financial_details' %}"
+       class="journey-step {% if completed.financial %}done{% endif %}">
+      <div class="journey-icon">
+        <i class="fa fa-wallet"></i>
+      </div>
+      <span>Financial</span>
+    </a>
+
+    <!-- DOCUMENTS -->
+    <a href="{% url 'student_documents' %}"
+       class="journey-step {% if completed.documents %}done{% endif %}">
+      <div class="journey-icon">
+        <i class="fa fa-folder-open"></i>
+      </div>
+      <span>Documents</span>
+    </a>
+
+  </div>
+<p class="profile-hint mb-0">
+  <i class="fa fa-lightbulb"></i>
+  Complete your profile to unlock AI-powered scholarship eligibility checks.
+</p>
+</div>
+<div class="journey-guide mt-3">
+
+  <h5>
+    <i class="fa fa-compass text-success me-2"></i>
+    How Your Scholarship Journey Works
+  </h5>
+
+  <div class="guide-steps">
+
+    <!-- STEP 1 -->
+    <div class="guide-step">
+      <div class="step-icon">
+        <i class="fa fa-user"></i>
+      </div>
+      <div class="step-content">
+        <h6>Complete Your Profile</h6>
+        <p>
+          Add academic details, financial background, and upload required
+          documents to build your eligibility profile.
+        </p>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="guide-step">
+      <div class="step-icon">
+        <i class="fa fa-robot"></i>
+      </div>
+      <div class="step-content">
+        <h6>AI Eligibility Analysis</h6>
+        <p>
+          Gemini AI evaluates your profile against scholarship rules and
+          generates an eligibility score with clear explanations.
+        </p>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="guide-step">
+      <div class="step-icon">
+        <i class="fa fa-award"></i>
+      </div>
+      <div class="step-content">
+        <h6>Discover Eligible Scholarships</h6>
+        <p>
+          View only scholarships you qualify for, with transparent AI reasoning
+          for each eligibility decision.
+        </p>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="guide-step">
+      <div class="step-icon">
+        <i class="fa fa-file-shield"></i>
+      </div>
+      <div class="step-content">
+        <h6>Secure & Verified Applications</h6>
+        <p>
+          Uploaded documents are verified and logged securely to prevent
+          tampering and ensure authenticity.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+<dialog id="aiKeyDialog" class="verify-dialog">
+  <form method="post" id="aiKeyForm">
+    {% csrf_token %}
+
+    <h4>🔑 Enter Gemini AI API Key</h4>
+
+    <p style="font-size:13px; color:#555; margin-top:8px;">
+      Please enter your Gemini AI API key to access AI-powered features.
+    </p>
+
+    <input type="password"
+           name="api_key"
+           id="ai_key_input"
+           class="form-control"
+           placeholder="Paste your Gemini AI API key"
+           required>
+
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+      <button type="button"
+              class="view-btn"
+              style="background:#eee;color:#111;"
+              onclick="closeKeyDialog()">
+        Cancel
+      </button>
+
+      <button type="submit" class="view-btn">
+        Save & Continue
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    fetch("/ai/has-key/")
+        .then(res => res.json())
+        .then(data => {
+            if (!data.has_key) {
+                document.getElementById("aiKeyDialog").showModal();
+            }
+        })
+        .catch(err => console.error("Key check failed", err));
+});
+
+function closeKeyDialog() {
+    document.getElementById("aiKeyDialog").close();
+}
+</script>
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== "") {
+        const cookies = document.cookie.split(";");
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + "=")) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const form = document.getElementById("aiKeyForm");
+  if (!form) {
+    console.error("aiKeyForm not found");
+    return;
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const keyInput = document.getElementById("ai_key_input");
+    const key = keyInput.value.trim();
+
+    if (!key) {
+      alert("Please enter an API key");
+      return;
+    }
+
+    fetch("/ai/save-key/", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": getCookie("csrftoken"),
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ api_key: key })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        const dialog = document.getElementById("aiKeyDialog");
+        dialog.close();
+
+        const msg = document.createElement("div");
+        msg.textContent = "✅ AI key saved successfully";
+        msg.style.cssText = `
+          position:fixed;
+          top:20px;
+          right:20px;
+          padding:12px 16px;
+          background:#16a34a;
+          color:#fff;
+          border-radius:8px;
+          z-index:9999;
+        `;
+        document.body.appendChild(msg);
+
+        setTimeout(() => location.reload(), 1200);
+      } else {
+        alert(data.error || "Failed to save key");
+      }
+    })
+    .catch(err => {
+      console.error("Save key failed", err);
+      alert("Server error while saving key");
+    });
+  });
+
+});
+</script>
+
+{% endblock %}

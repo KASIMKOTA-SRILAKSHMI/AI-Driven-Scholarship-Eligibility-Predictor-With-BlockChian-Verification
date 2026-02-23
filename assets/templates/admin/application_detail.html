@@ -1,0 +1,353 @@
+{% extends "admin_base.html" %}
+{% block title %}Application Detail{% endblock %}
+
+{% block content %}
+
+<style>
+/* ================= ADMIN HEADER ================= */
+.admin-header{
+  background:linear-gradient(135deg,#020617,#0f172a);
+  color:#ffffff;
+  padding:20px 26px;
+  border-radius:16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:24px;
+}
+
+.admin-header h4{
+  font-weight:900;
+  margin:0;
+}
+
+.admin-header small{
+  font-size:13px;
+  opacity:.8;
+}
+
+.admin-confidential{
+  font-size:13px;
+  opacity:.85;
+}
+
+/* BACK BUTTON */
+.admin-back-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 16px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:800;
+  text-decoration:none;
+  background:rgba(255,255,255,.12);
+  color:#22c55e;
+  border:1px solid rgba(255,255,255,.25);
+  transition:.2s;
+}
+.admin-back-btn:hover{
+  background:rgba(255,255,255,.22);
+  color:#4ade80;
+}
+
+/* ================= INFO CARDS ================= */
+.info-card{
+  background:#ffffff;
+  border:1px solid #e5e7eb;
+  border-radius:14px;
+  padding:18px 22px;
+  box-shadow:0 6px 18px rgba(0,0,0,.05);
+  margin-bottom:20px;
+}
+
+.info-title{
+  font-size:14px;
+  font-weight:800;
+  color:#166534;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:14px;
+}
+
+.info-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px 22px;
+  font-size:13.5px;
+}
+
+.info-item{
+  display:flex;
+  gap:8px;
+}
+
+.info-label{
+  color:#6b7280;
+  font-weight:600;
+  min-width:140px;
+}
+
+.info-value{
+  color:#111827;
+  font-weight:700;
+}
+
+/* ================= AI CARD ================= */
+.ai-card{
+  background:linear-gradient(180deg,#f0fdf4 0%, #ffffff 100%);
+  border:1px solid #bbf7d0;
+  border-radius:18px;
+  padding:20px 24px;
+  box-shadow:0 10px 26px rgba(34,197,94,.15);
+  margin-bottom:22px;
+}
+
+.ai-header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:900;
+  font-size:15px;
+  color:#166534;
+  margin-bottom:14px;
+}
+
+.ai-content{
+  display:flex;
+  gap:18px;
+  align-items:flex-start;
+}
+
+.ai-score{
+  width:82px;
+  height:72px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+  font-weight:900;
+}
+
+.ai-verdict{
+  font-size:14px;
+  font-weight:800;
+}
+
+.ai-verdict.eligible{ color:#166534; }
+.ai-verdict.not-eligible{ color:#b91c1c; }
+
+.ai-explanation{
+  font-size:14px;
+  color:#374151;
+  line-height:1.6;
+}
+
+.ai-note{
+  margin-top:12px;
+  font-size:12px;
+  color:#6b7280;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+/* ================= BLOCKCHAIN ================= */
+.blockchain-card{
+  background:#ffffff;
+  border:1px solid #e5e7eb;
+  border-radius:16px;
+  padding:18px;
+  box-shadow:0 10px 26px rgba(0,0,0,.06);
+}
+
+.blockchain-title{
+  font-size:15px;
+  font-weight:900;
+  color:#166534;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:14px;
+}
+
+.blockchain-card table thead th{
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  color:#15803d;
+  font-weight:900;
+  border-bottom:1px solid #dcfce7;
+}
+
+.hash-chip{
+  font-family:monospace;
+  font-size:12px;
+  background:#f8fafc;
+  border:1px dashed #d1fae5;
+  border-radius:999px;
+  padding:4px 10px;
+  color:#065f46;
+}
+
+.status-verified{
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:#fff;
+  font-size:12px;
+  font-weight:800;
+  padding:6px 14px;
+  border-radius:999px;
+}
+
+.status-pending{
+  background:#f1f5f9;
+  color:#64748b;
+  font-size:12px;
+  font-weight:700;
+  padding:6px 14px;
+  border-radius:999px;
+}
+
+.empty-docs{
+  padding:40px 0;
+  text-align:center;
+  color:#64748b;
+}
+.empty-docs i{
+  font-size:34px;
+  color:#cbd5e1;
+  margin-bottom:10px;
+}
+</style>
+
+<!-- ================= HEADER ================= -->
+<div class="admin-header">
+  <div class="d-flex align-items-center gap-3">
+    <a href="javascript:history.back()" class="admin-back-btn">
+      <i class="fa fa-arrow-left"></i> Back
+    </a>
+    <div>
+      <h4>Application Record</h4>
+      <small>Administrative Review & Verification</small>
+    </div>
+  </div>
+
+  <span class="admin-confidential">
+    <i class="fa fa-lock me-1"></i> Confidential
+  </span>
+</div>
+
+<!-- ================= STUDENT & ACADEMIC ================= -->
+<div class="info-card">
+  <div class="info-title">
+    <i class="fa fa-user-graduate"></i> Student & Academic Details
+  </div>
+
+  <div class="info-grid">
+    <div class="info-item"><span class="info-label">Full Name</span><span class="info-value">{{ application.student.full_name }}</span></div>
+    <div class="info-item"><span class="info-label">Email</span><span class="info-value">{{ application.student.email }}</span></div>
+    <div class="info-item"><span class="info-label">Mobile</span><span class="info-value">{{ application.student.mobile }}</span></div>
+    <div class="info-item"><span class="info-label">College</span><span class="info-value">{{ application.student.college_name }}</span></div>
+    <div class="info-item"><span class="info-label">Course</span><span class="info-value">{{ academic.course|default:"—" }}</span></div>
+    <div class="info-item"><span class="info-label">Branch</span><span class="info-value">{{ academic.branch|default:"—" }}</span></div>
+    <div class="info-item"><span class="info-label">Year of Study</span><span class="info-value">{{ academic.year_of_study|default:"—" }}</span></div>
+    <div class="info-item"><span class="info-label">CGPA</span><span class="info-value">{{ academic.current_cgpa|default:"—" }}</span></div>
+  </div>
+</div>
+
+<!-- ================= FINANCIAL ================= -->
+<div class="info-card">
+  <div class="info-title">
+    <i class="fa fa-wallet"></i> Financial Details
+  </div>
+
+  <div class="info-grid">
+    <div class="info-item"><span class="info-label">Annual Income</span><span class="info-value">₹{{ financial.family_annual_income|default:"—" }}</span></div>
+    <div class="info-item"><span class="info-label">Category</span><span class="info-value">{{ financial.category|default:"—" }}</span></div>
+    <div class="info-item"><span class="info-label">Parent Name</span><span class="info-value">{{ financial.parent_name|default:"—" }}</span></div>
+    <div class="info-item"><span class="info-label">Occupation</span><span class="info-value">{{ financial.parent_occupation|default:"—" }}</span></div>
+  </div>
+</div>
+
+<!-- ================= AI RESULT ================= -->
+<div class="ai-card">
+  <div class="ai-header">
+    <i class="fa fa-robot"></i> AI Eligibility Result
+  </div>
+
+  <div class="ai-content">
+    <div class="ai-score">{{ application.ai_score }}%</div>
+
+    <div>
+      <div class="ai-verdict {% if application.ai_verdict == 'Eligible' %}eligible{% else %}not-eligible{% endif %}">
+        {{ application.ai_verdict }}
+      </div>
+      <div class="ai-explanation">
+        {{ application.ai_explanation }}
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-note">
+    <i class="fa fa-brain"></i>
+    Evaluated using academic, financial & document signals
+  </div>
+</div>
+
+<!-- ================= DOCUMENTS ================= -->
+<div class="blockchain-card">
+  <div class="blockchain-title">
+    <i class="fa fa-link"></i> Blockchain Document Verification
+  </div>
+
+  <table class="table align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Document</th>
+        <th>Transaction</th>
+        <th>Status</th>
+        <th>View</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for doc in documents %}
+      <tr>
+        <td><strong>{{ doc.get_document_type_display }}</strong></td>
+        <td>
+          {% if doc.tx_hash %}
+            <span class="hash-chip">{{ doc.tx_hash|slice:":12" }}…</span>
+          {% else %}—{% endif %}
+        </td>
+        <td>
+          {% if doc.is_anchored %}
+            <span class="status-verified">Anchored</span>
+          {% else %}
+            <span class="status-pending">Not Anchored</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{{ doc.document_file.url }}" target="_blank" class="btn btn-sm btn-outline-success">
+            <i class="fa fa-eye"></i> View
+          </a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4">
+          <div class="empty-docs">
+            <i class="fa fa-folder-open"></i>
+            <div><strong>No documents submitted</strong></div>
+            <small>Student has not uploaded verification documents yet</small>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

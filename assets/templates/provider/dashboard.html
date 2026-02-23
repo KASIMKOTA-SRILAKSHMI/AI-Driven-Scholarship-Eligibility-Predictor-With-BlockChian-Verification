@@ -1,0 +1,294 @@
+{% extends "provider_base.html" %}
+
+{% block title %}Provider Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+  .dashboard-title {
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 22px;
+  }
+
+  /* STAT CARDS */
+  .stat-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 8px 24px rgba(15,23,42,.06);
+    transition: .25s ease;
+    height: 100%;
+  }
+   .verify-dialog {
+    border: none;
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,.35);
+}
+
+.verify-dialog::backdrop {
+    background: rgba(0,0,0,0.45);
+}
+  .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 36px rgba(15,23,42,.12);
+  }
+
+  .stat-icon {
+    font-size: 39px;
+    color: #18d26e;
+    margin-bottom: 10px;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  /* INFO CARD */
+  .info-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(15,23,42,.06);
+  }
+
+  .info-card ul {
+    padding-left: 0;
+    margin-bottom: 0;
+  }
+
+  .info-card li {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #475569;
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+
+  .info-card li i {
+    color: #18d26e;
+  }
+  .view-btn {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #ffffff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
+  transition: all 0.2s ease;
+}
+
+.view-btn:hover {
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  box-shadow: 0 10px 26px rgba(22, 163, 74, 0.45);
+  transform: translateY(-1px);
+}
+
+.view-btn:active {
+  transform: scale(0.97);
+}
+</style>
+
+<!-- PAGE TITLE -->
+<h3 class="dashboard-title">
+  <i class="fa fa-chart-line text-success me-2"></i>
+  Dashboard Overview
+</h3>
+
+<!-- ================= STAT OVERVIEW ================= -->
+<div class="row g-4">
+
+  <!-- Organization -->
+  <div class="col-md-4">
+    <div class="stat-card text-center">
+      <i class="fa fa-building stat-icon"></i>
+      <div class="stat-label">Organization</div>
+      <div class="stat-value">{{ provider.organization_name }}</div>
+    </div>
+  </div>
+
+  <!-- Provider Type -->
+  <div class="col-md-4">
+    <div class="stat-card text-center">
+      <i class="fa fa-briefcase stat-icon"></i>
+      <div class="stat-label">Provider Type</div>
+      <div class="stat-value">{{ provider.provider_type }}</div>
+    </div>
+  </div>
+
+  <!-- Account Status -->
+ <div class="col-md-4">
+  <div class="stat-card text-center">
+    <i class="fa fa-award stat-icon"></i>
+    <div class="stat-label">Scholarships Provided</div>
+    <div class="stat-value">
+      {{ scholarships_provided|default:0 }}
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ================= NEXT STEPS ================= -->
+<div class="info-card mt-4">
+
+  <h5 class="fw-bold mb-3">
+    <i class="fa fa-list-check text-success me-2"></i>
+    Next Steps
+  </h5>
+
+  <ul>
+    <li>
+      <i class="fa fa-plus-circle"></i>
+      Create scholarship programs
+    </li>
+    <li>
+      <i class="fa fa-users"></i>
+      Review eligible students
+    </li>
+    <li>
+      <i class="fa fa-circle-check"></i>
+      Approve scholarships
+    </li>
+    <li>
+      <i class="fa fa-link"></i>
+      Track blockchain records
+    </li>
+  </ul>
+
+</div>
+<!-- PROVIDER AI KEY DIALOG -->
+<dialog id="aiKeyDialog" class="verify-dialog">
+  <form method="post" id="aiKeyForm">
+    {% csrf_token %}
+
+    <h4>🔑 Enter Gemini AI API Key</h4>
+
+    <p style="font-size:13px; color:#555; margin-top:8px;">
+      Please enter your Gemini AI API key to access AI-powered features.
+    </p>
+
+    <input type="password"
+           id="ai_key_input"
+           class="form-control"
+           placeholder="Paste your Gemini AI API key"
+           required>
+
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+      <button type="button"
+              class="view-btn"
+              style="background:#eee;color:#111;"
+              onclick="closeKeyDialog()">
+        Cancel
+      </button>
+
+      <button type="submit" class="view-btn">
+        Save & Continue
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* 🔥 AUTO OPEN ON PROVIDER DASHBOARD */
+document.addEventListener("DOMContentLoaded", () => {
+  fetch("/provider/ai/has-key/")
+    .then(res => res.json())
+    .then(data => {
+      if (!data.has_key) {
+        document.getElementById("aiKeyDialog").showModal();
+      }
+    })
+    .catch(err => console.error("Key check failed", err));
+});
+
+function closeKeyDialog() {
+  document.getElementById("aiKeyDialog").close();
+}
+</script>
+
+<script>
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== "") {
+    const cookies = document.cookie.split(";");
+    for (let cookie of cookies) {
+      cookie = cookie.trim();
+      if (cookie.startsWith(name + "=")) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+</script>
+
+<script>
+/* 🔐 SAVE PROVIDER AI KEY */
+document.addEventListener("DOMContentLoaded", function () {
+
+  const form = document.getElementById("aiKeyForm");
+  if (!form) return;
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const key = document.getElementById("ai_key_input").value.trim();
+    if (!key) return alert("Please enter an API key");
+
+    fetch("/provider/ai/save-key/", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": getCookie("csrftoken"),
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ api_key: key })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById("aiKeyDialog").close();
+
+        const msg = document.createElement("div");
+        msg.textContent = "✅ AI key saved successfully";
+        msg.style.cssText = `
+          position:fixed;
+          top:20px;
+          right:20px;
+          padding:12px 16px;
+          background:#16a34a;
+          color:#fff;
+          border-radius:8px;
+          z-index:9999;
+        `;
+        document.body.appendChild(msg);
+
+        setTimeout(() => location.reload(), 1200);
+      } else {
+        alert(data.error || "Failed to save key");
+      }
+    })
+    .catch(() => alert("Server error while saving key"));
+  });
+
+});
+</script>
+
+
+{% endblock %}

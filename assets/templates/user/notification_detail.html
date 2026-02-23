@@ -1,0 +1,255 @@
+{% extends "base-user.html" %}
+{% block title %}Application Status{% endblock %}
+
+{% block content %}
+
+<style>
+.status-wrapper{
+  max-width:820px;
+  margin:auto;
+}
+
+.status-card{
+  background:#ffffff;
+  border-radius:20px;
+  border:1px solid #e5e7eb;
+  padding:28px;
+  box-shadow:0 14px 32px rgba(0,0,0,.08);
+}
+
+/* HEADER */
+.status-header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.status-header i{
+  font-size:22px;
+  color:#16a34a;
+}
+
+.status-time{
+  font-size:13px;
+  color:#6b7280;
+  margin-top:4px;
+}
+
+/* BADGES */
+.status-badge{
+  font-size:14px;
+  font-weight:800;
+  padding:9px 18px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-top:14px;
+}
+
+.status-approved{
+  background:#dcfce7;
+  color:#166534;
+}
+
+.status-rejected{
+  background:#fee2e2;
+  color:#b91c1c;
+}
+
+.status-pending{
+  background:#fef3c7;
+  color:#92400e;
+}
+
+/* MESSAGE */
+.status-message{
+  margin-top:18px;
+  font-size:15px;
+  color:#374151;
+  line-height:1.6;
+}
+
+/* SCHOLARSHIP CARD */
+.sch-card{
+  background:#f9fafb;
+  border-radius:16px;
+  padding:20px;
+  margin-top:26px;
+  border:1px solid #e5e7eb;
+}
+
+.sch-title{
+  font-weight:800;
+  font-size:16px;
+}
+
+.sch-meta{
+  font-size:13px;
+  color:#6b7280;
+  margin-bottom:12px;
+}
+
+.sch-list{
+  list-style:none;
+  padding-left:0;
+  margin:0;
+}
+
+.sch-list li{
+  font-size:14px;
+  margin-bottom:8px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.sch-list i{
+  color:#16a34a;
+}
+
+/* BACK BUTTON */
+.back-btn{
+  margin-top:28px;
+}
+</style>
+
+<div class="status-wrapper">
+
+  <div class="status-card">
+
+    <!-- HEADER -->
+    <div class="status-header">
+      <i class="fa fa-bell"></i>
+      <h4 class="fw-bold mb-0">Application Update</h4>
+    </div>
+
+    <div class="status-time">
+      {{ notification.created_at|date:"d M Y, h:i A" }}
+    </div>
+
+    <!-- STATUS BADGE -->
+   {% if application.status == "awarded" %}
+  <div class="status-badge status-awarded">
+    <i class="fa fa-trophy"></i>
+    Awarded
+  </div>
+
+{% elif application.status == "approved" %}
+  <div class="status-badge status-approved">
+    <i class="fa fa-check-circle"></i>
+    Approved
+  </div>
+
+{% elif application.status == "rejected" %}
+  <div class="status-badge status-rejected">
+    <i class="fa fa-times-circle"></i>
+    Rejected
+  </div>
+
+{% else %}
+  <div class="status-badge status-pending">
+    <i class="fa fa-hourglass-half"></i>
+    Pending Review
+  </div>
+{% endif %}
+
+
+    <!-- MESSAGE -->
+    <div class="status-message">
+      {{ notification.message }}
+    </div>
+
+    <!-- SCHOLARSHIP DETAILS -->
+    <div class="sch-card">
+      <div class="sch-title">{{ scholarship.title }}</div>
+      <div class="sch-meta">{{ scholarship.description }}</div>
+
+      <ul class="sch-list">
+        <li>
+          <i class="fa fa-indian-rupee-sign"></i>
+          <strong>Amount:</strong> ₹{{ scholarship.amount }}
+        </li>
+        <li>
+          <i class="fa fa-tag"></i>
+          <strong>Type:</strong> {{ scholarship.amount_type|title }}
+        </li>
+        <li>
+          <i class="fa fa-calendar"></i>
+          <strong>Deadline:</strong> {{ scholarship.deadline|date:"d M Y" }}
+        </li>
+      </ul>
+    </div>
+{% if application.status == "awarded" %}
+
+  {% if not application.award_feedback %}
+    <div class="sch-card mt-4">
+      <h5 class="fw-bold mb-3">📝 Scholarship Feedback</h5>
+
+      <form method="POST"
+            action="{% url 'submit_award_feedback' application.id %}">
+        {% csrf_token %}
+
+        <!-- Q1 -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Did you receive the scholarship amount?
+          </label>
+          <select name="received_amount" class="form-select" required>
+            <option value="">Select</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+
+        <!-- Q2 -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            How was your experience with the scholarship provider?
+          </label>
+          <select name="experience_rating" class="form-select" required>
+            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+            <option value="4">⭐⭐⭐⭐ Good</option>
+            <option value="3">⭐⭐⭐ Average</option>
+            <option value="2">⭐⭐ Poor</option>
+            <option value="1">⭐ Very Bad</option>
+          </select>
+        </div>
+
+        <!-- Q3 -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Any additional comments? (optional)
+          </label>
+          <textarea name="comments"
+                    class="form-control"
+                    rows="3"
+                    placeholder="Write here..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-success">
+          Submit Feedback
+        </button>
+      </form>
+    </div>
+
+  {% else %}
+    <div class="alert alert-success mt-4">
+      ✅ You have already submitted your feedback. Thank you!
+    </div>
+  {% endif %}
+
+{% endif %}
+
+    <!-- BACK -->
+    <a href="{% url 'user_notifications' %}"
+       class="btn btn-outline-success back-btn">
+      <i class="fa fa-arrow-left me-2"></i>
+      Back to Notifications
+    </a>
+
+  </div>
+
+</div>
+
+{% endblock %}
